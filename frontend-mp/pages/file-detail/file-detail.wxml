@@ -1,0 +1,79 @@
+<view class="detail-page" wx:if="{{file}}">
+  <view class="header-card">
+    <view class="file-no">{{file.file_no}}</view>
+    <view class="file-name">{{file.name}}</view>
+    <view class="status-tag">{{statusMap[file.status]}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">位置信息</view>
+    <view class="location-box" wx:if="{{file.cabinet_no}}">
+      <view class="location-icon">
+        <image src="/images/location-blue.svg" mode="aspectFit" />
+      </view>
+      <view class="location-detail">
+        <view class="location-main">{{file.cabinet_no}} - {{file.cabinet_name}}</view>
+        <view class="location-sub">第{{file.layer}}层 / 第{{file.position}}位</view>
+        <view class="location-address">{{file.building}} {{file.floor}} {{file.room}}</view>
+      </view>
+    </view>
+    <view class="no-location" wx:else>
+      <text>暂未分配位置</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">基本信息</view>
+    <view class="info-list">
+      <view class="info-item">
+        <text class="label">部门</text>
+        <text class="value">{{file.department || '-'}}</text>
+      </view>
+      <view class="info-item">
+        <text class="label">分类</text>
+        <text class="value">{{file.category || '-'}}</text>
+      </view>
+      <view class="info-item">
+        <text class="label">盒号</text>
+        <text class="value">{{file.box_no || '-'}}</text>
+      </view>
+      <view class="info-item">
+        <text class="label">归档日期</text>
+        <text class="value">{{file.archive_date || '-'}}</text>
+      </view>
+      <view class="info-item" wx:if="{{file.status === 'borrowed'}}">
+        <text class="label">借阅人</text>
+        <text class="value warning-color">{{file.borrower || '-'}}</text>
+      </view>
+      <view class="info-item" wx:if="{{file.status === 'borrowed'}}">
+        <text class="label">借阅日期</text>
+        <text class="value">{{file.borrow_date || '-'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{file.description}}">
+    <view class="card-title">描述</view>
+    <view class="description">{{file.description}}</view>
+  </view>
+
+  <view class="action-bar">
+    <view class="action-btn" bindtap="copyLocation">
+      <image src="/images/copy.svg" mode="aspectFit" />
+      <text>复制位置</text>
+    </view>
+    <view class="action-btn" bindtap="goCabinetMap">
+      <image src="/images/location-gray.svg" mode="aspectFit" />
+      <text>查看柜位</text>
+    </view>
+    <button class="action-btn share-btn" open-type="share">
+      <image src="/images/share.svg" mode="aspectFit" />
+      <text>分享</text>
+    </button>
+  </view>
+</view>
+
+<view class="loading" wx:if="{{loading}}">
+  <view class="loading-spinner"></view>
+  <text>加载中...</text>
+</view>

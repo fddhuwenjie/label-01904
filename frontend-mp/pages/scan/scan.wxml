@@ -1,0 +1,61 @@
+<view class="scan-page">
+  <view class="scan-area">
+    <view class="scan-frame">
+      <view class="corner top-left"></view>
+      <view class="corner top-right"></view>
+      <view class="corner bottom-left"></view>
+      <view class="corner bottom-right"></view>
+      <view class="scan-line"></view>
+    </view>
+    <view class="scan-tip">将二维码放入框内，即可自动扫描</view>
+  </view>
+
+  <view class="action-area">
+    <view class="action-btn primary" bindtap="startScan">
+      <image src="/images/scan-white.svg" mode="aspectFit" />
+      <text>开始扫码</text>
+    </view>
+    <view class="action-btn" bindtap="inputCode">
+      <image src="/images/edit.svg" mode="aspectFit" />
+      <text>手动输入</text>
+    </view>
+  </view>
+
+  <view class="history-section" wx:if="{{scanHistory.length > 0}}">
+    <view class="section-title">最近扫描</view>
+    <view class="history-list">
+      <view 
+        class="history-item"
+        wx:for="{{scanHistory}}"
+        wx:key="index"
+        bindtap="goDetail"
+        data-type="{{item.type}}"
+        data-no="{{item.no}}"
+      >
+        <view class="history-icon">{{item.type === 'file' ? '📄' : '🗄️'}}</view>
+        <view class="history-info">
+          <view class="history-no">{{item.no}}</view>
+          <view class="history-time">{{item.time}}</view>
+        </view>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 输入弹窗 -->
+<view class="popup-mask" wx:if="{{showInput}}" bindtap="closeInput"></view>
+<view class="input-popup" wx:if="{{showInput}}">
+  <view class="popup-title">手动输入编号</view>
+  <input 
+    class="popup-input" 
+    placeholder="请输入文件或柜子编号" 
+    value="{{inputCode}}"
+    bindinput="onInputChange"
+    focus="{{showInput}}"
+  />
+  <view class="popup-actions">
+    <button class="popup-btn cancel" bindtap="closeInput">取消</button>
+    <button class="popup-btn confirm" bindtap="searchByCode">查询</button>
+  </view>
+</view>

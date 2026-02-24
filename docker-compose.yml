@@ -1,0 +1,87 @@
+services:
+  mysql:
+    image: mysql:8.0
+    platform: linux/amd64
+    container_name: file-cabinet-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      MYSQL_DATABASE: ${DB_NAME:-file_cabinet}
+      MYSQL_USER: ${DB_USER:-cabinet_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-cabinet123456}
+    expose:
+      - "3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+    networks:
+      - cabinet-network
+
+  redis:
+    image: redis:7-alpine
+    platform: linux/amd64
+    container_name: file-cabinet-redis
+    restart: always
+    expose:
+      - "6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - cabinet-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: file-cabinet-backend
+    restart: always
+    ports:
+      - "3100:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-cabinet_user}
+      DB_PASSWORD: ${DB_PASSWORD:-cabinet123456}
+      DB_NAME: ${DB_NAME:-file_cabinet}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:-file-cabinet-jwt-secret-key-2024}
+      WX_LOGIN_MODE: ${WX_LOGIN_MODE:-mock}
+      WX_APPID: ${WX_APPID:-}
+      WX_SECRET: ${WX_SECRET:-}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - cabinet-network
+
+  frontend-admin:
+    build:
+      context: ./frontend-admin
+      dockerfile: Dockerfile
+    container_name: file-cabinet-admin
+    restart: always
+    ports:
+      - "8100:80"
+    depends_on:
+      - backend
+    networks:
+      - cabinet-network
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  cabinet-network:
+    driver: bridge

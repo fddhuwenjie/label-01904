@@ -1,0 +1,80 @@
+<view class="cabinet-detail-page" wx:if="{{cabinet}}">
+  <view class="header-card" style="border-color: {{cabinet.color}}">
+    <view class="cabinet-no" style="background: {{cabinet.color}}">{{cabinet.cabinet_no}}</view>
+    <view class="cabinet-name">{{cabinet.name}}</view>
+    <view class="cabinet-location">
+      📍 {{cabinet.building}} {{cabinet.floor}} {{cabinet.room}}
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">柜内布局</view>
+    <view class="grid-container">
+      <view class="grid-row" wx:for="{{gridLayers}}" wx:key="*this" wx:for-item="layer">
+        <view class="layer-label">第{{layer}}层</view>
+        <view class="grid-cells">
+          <view 
+            class="grid-cell {{getCellStatus(layer, col + 1)}}"
+            wx:for="{{cabinet.columns}}"
+            wx:key="*this"
+            wx:for-item="col"
+            bindtap="showFilePopup"
+            data-layer="{{layer}}"
+            data-position="{{col + 1}}"
+          >
+            <text wx:if="{{getCellFileNo(layer, col + 1)}}">{{getCellFileNo(layer, col + 1)}}</text>
+            <text wx:else class="empty-text">空</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">文件列表 ({{cabinet.files.length}})</view>
+    <view class="file-list">
+      <view 
+        class="file-item"
+        wx:for="{{cabinet.files}}"
+        wx:key="id"
+        bindtap="goFileDetail"
+        data-id="{{item.id}}"
+      >
+        <view class="file-info">
+          <view class="file-no">{{item.file_no}}</view>
+          <view class="file-name">{{item.name}}</view>
+          <view class="file-position">第{{item.layer}}层 第{{item.position}}位</view>
+        </view>
+        <view class="status-tag status-{{item.status}}">{{statusMap[item.status]}}</view>
+      </view>
+      <view class="empty" wx:if="{{cabinet.files.length === 0}}">
+        <text>柜内暂无文件</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="loading" wx:if="{{loading}}">
+  <view class="loading-spinner"></view>
+  <text>加载中...</text>
+</view>
+
+<!-- 弹窗 -->
+<view class="popup-mask" wx:if="{{showPopup}}" bindtap="closePopup"></view>
+<view class="popup" wx:if="{{showPopup}}">
+  <view class="popup-content" wx:if="{{selectedFile}}">
+    <view class="popup-header">
+      <view class="popup-title">{{selectedFile.file_no}}</view>
+      <view class="status-tag status-{{selectedFile.status}}">{{statusMap[selectedFile.status]}}</view>
+    </view>
+    <view class="popup-name">{{selectedFile.name}}</view>
+    <view class="popup-info">
+      <text>部门: {{selectedFile.department || '-'}}</text>
+      <text>分类: {{selectedFile.category || '-'}}</text>
+    </view>
+    <button class="popup-btn" bindtap="goFileDetail" data-id="{{selectedFile.id}}">查看详情</button>
+  </view>
+  <view class="popup-content empty-popup" wx:else>
+    <text>该位置暂无文件</text>
+  </view>
+</view>

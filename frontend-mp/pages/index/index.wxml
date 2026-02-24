@@ -1,0 +1,89 @@
+<view class="index-page">
+  <!-- 搜索栏 -->
+  <view class="search-header">
+    <view class="search-box" bindtap="goSearch">
+      <van-icon name="search" size="18px" color="#999" />
+      <text class="search-placeholder">搜索文件编号、名称、部门</text>
+    </view>
+  </view>
+
+  <!-- 快捷操作 - 使用 Vant Grid -->
+  <view class="card">
+    <van-grid column-num="3" border="{{ false }}">
+      <van-grid-item icon="scan" text="扫码查询" bind:click="goScan" />
+      <van-grid-item icon="location-o" text="柜位图" bind:click="goCabinetMap" />
+      <van-grid-item icon="search" text="高级搜索" bind:click="goSearch" />
+    </van-grid>
+  </view>
+
+  <!-- 最近搜索 -->
+  <view class="card" wx:if="{{searchHistory.length > 0}}">
+    <view class="card-header">
+      <text class="card-title">最近搜索</text>
+      <van-button type="default" size="mini" bind:click="clearHistory">清除</van-button>
+    </view>
+    <view class="history-tags">
+      <van-tag 
+        wx:for="{{searchHistory}}" 
+        wx:key="keyword"
+        size="medium"
+        plain
+        type="primary"
+        bindtap="searchByKeyword"
+        data-keyword="{{item.keyword}}"
+        data-id="{{item.file_id}}"
+        custom-class="history-tag"
+      >
+        {{item.file_no || item.keyword}}
+      </van-tag>
+    </view>
+  </view>
+
+  <!-- 统计概览 -->
+  <view class="stats-grid">
+    <view class="stat-item">
+      <view class="stat-value primary-color">{{stats.totalFiles || 0}}</view>
+      <view class="stat-label">文件总数</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-value success-color">{{stats.totalCabinets || 0}}</view>
+      <view class="stat-label">柜子总数</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-value warning-color">{{stats.statusStats.borrowed || 0}}</view>
+      <view class="stat-label">借阅中</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-value danger-color">{{stats.statusStats.normal || 0}}</view>
+      <view class="stat-label">正常存放</view>
+    </view>
+  </view>
+
+  <!-- 借阅中的文件 -->
+  <view class="card" wx:if="{{borrowedFiles.length > 0}}">
+    <text class="card-title">借阅中的文件</text>
+    <view class="file-list">
+      <view 
+        class="file-item" 
+        wx:for="{{borrowedFiles}}" 
+        wx:key="id"
+        bindtap="goFileDetail"
+        data-id="{{item.id}}"
+      >
+        <view class="file-info">
+          <view class="file-no">{{item.file_no}}</view>
+          <view class="file-name">{{item.name}}</view>
+        </view>
+        <view class="file-right">
+          <van-tag type="warning" size="medium">{{item.borrower || '借阅中'}}</van-tag>
+          <van-icon name="arrow" color="#999" />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <van-empty wx:if="{{!loading && borrowedFiles.length === 0 && searchHistory.length === 0}}" description="暂无数据" />
+</view>
+
+<van-toast id="van-toast" />

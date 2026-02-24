@@ -1,0 +1,113 @@
+<view class="search-page">
+  <!-- 搜索栏 - 使用 Vant Search -->
+  <view class="search-header">
+    <van-search
+      value="{{ keyword }}"
+      placeholder="搜索文件编号、名称、部门"
+      shape="round"
+      show-action
+      bind:search="onSearch"
+      bind:change="onKeywordChange"
+      bind:cancel="onCancel"
+    />
+  </view>
+
+  <!-- 搜索历史 -->
+  <view class="history-section" wx:if="{{showHistory && searchHistory.length > 0}}">
+    <view class="history-header">
+      <text class="history-title">搜索历史</text>
+      <van-button type="default" size="mini" bind:click="clearHistory">清除</van-button>
+    </view>
+    <van-cell-group inset>
+      <van-cell 
+        wx:for="{{searchHistory}}" 
+        wx:key="keyword"
+        title="{{item.keyword}}"
+        label="{{item.name || ''}}"
+        is-link
+        bindtap="onHistoryTap"
+        data-item="{{item}}"
+      />
+    </van-cell-group>
+  </view>
+
+  <!-- 筛选栏 -->
+  <view class="filter-bar" wx:if="{{!showHistory}}">
+    <van-button size="small" type="{{selectedDepartment ? 'primary' : 'default'}}" plain bind:click="showDepartmentPicker">
+      {{selectedDepartment || '部门'}}
+    </van-button>
+    <van-button size="small" type="{{selectedStatus ? 'primary' : 'default'}}" plain bind:click="showStatusPicker">
+      {{selectedStatusLabel || '状态'}}
+    </van-button>
+  </view>
+
+  <!-- 结果统计 -->
+  <view class="result-count" wx:if="{{!loading && list.length > 0 && !showHistory}}">
+    共找到 <text class="primary-color">{{total}}</text> 条结果
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading-wrap" wx:if="{{loading && !showHistory}}">
+    <van-loading size="24px" vertical>加载中...</van-loading>
+  </view>
+
+  <!-- 搜索结果 -->
+  <view class="result-list" wx:if="{{!loading && !showHistory}}">
+    <view 
+      class="file-card" 
+      wx:for="{{list}}" 
+      wx:key="id"
+      bindtap="goDetail"
+      data-id="{{item.id}}"
+    >
+      <view class="file-header">
+        <view class="file-no">{{item.file_no}}</view>
+        <van-tag type="{{item.status === 'normal' ? 'success' : item.status === 'borrowed' ? 'warning' : 'primary'}}">
+          {{statusMap[item.status]}}
+        </van-tag>
+      </view>
+      <view class="file-name">{{item.name}}</view>
+      <view class="file-meta">
+        <van-tag plain size="medium">{{item.department}}</van-tag>
+        <van-tag plain size="medium" wx:if="{{item.category}}">{{item.category}}</van-tag>
+      </view>
+      <view class="location-info" wx:if="{{item.cabinet_no}}">
+        <van-icon name="location-o" />
+        <text>{{item.cabinet_no}} / 第{{item.layer}}层 / 第{{item.position}}位</text>
+      </view>
+      <view class="card-actions">
+        <van-button size="mini" icon="records" plain type="primary" catchtap="copyFileLocation" data-item="{{item}}">复制</van-button>
+        <button class="share-btn" open-type="share" catchtap="setShareFile" data-id="{{item.id}}">
+          <van-button size="mini" icon="share-o" plain type="primary">分享</van-button>
+        </button>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <van-empty wx:if="{{list.length === 0 && keyword}}" description="未找到相关文件" />
+  </view>
+
+  <!-- 部门选择器 -->
+  <van-popup show="{{ showDeptPicker }}" position="bottom" bind:close="closeDeptPicker">
+    <van-picker
+      columns="{{ departments }}"
+      bind:confirm="onDepartmentConfirm"
+      bind:cancel="closeDeptPicker"
+      show-toolbar
+      title="选择部门"
+    />
+  </van-popup>
+
+  <!-- 状态选择器 -->
+  <van-popup show="{{ showStatusPicker }}" position="bottom" bind:close="closeStatusPicker">
+    <van-picker
+      columns="{{ statusColumns }}"
+      bind:confirm="onStatusConfirm"
+      bind:cancel="closeStatusPicker"
+      show-toolbar
+      title="选择状态"
+    />
+  </van-popup>
+</view>
+
+<van-toast id="van-toast" />

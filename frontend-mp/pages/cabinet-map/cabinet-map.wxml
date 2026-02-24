@@ -1,0 +1,58 @@
+<view class="cabinet-map-page">
+  <view class="filter-bar">
+    <picker mode="selector" range="{{rooms}}" range-key="label" bindchange="onRoomChange">
+      <view class="filter-btn">
+        {{selectedRoomLabel || '全部房间'}} ▼
+      </view>
+    </picker>
+  </view>
+
+  <view class="legend">
+    <view class="legend-item">
+      <view class="dot dot-normal"></view>
+      <text>正常</text>
+    </view>
+    <view class="legend-item">
+      <view class="dot dot-borrowed"></view>
+      <text>有借出</text>
+    </view>
+    <view class="legend-item">
+      <view class="dot dot-empty"></view>
+      <text>空柜</text>
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text>加载中...</text>
+  </view>
+
+  <scroll-view scroll-x scroll-y class="map-scroll" wx:if="{{!loading}}">
+    <view class="map-container">
+      <view class="cabinet-row" wx:for="{{layoutRows}}" wx:key="index" wx:for-item="row">
+        <view 
+          class="cabinet-item {{item.stats.borrowed > 0 ? 'has-borrowed' : ''}} {{item.stats.total === 0 ? 'is-empty' : ''}}"
+          wx:for="{{row}}"
+          wx:key="id"
+          bindtap="goCabinetDetail"
+          data-id="{{item.id}}"
+        >
+          <view class="cabinet-header" style="background: {{item.color}}">
+            {{item.cabinet_no}}
+          </view>
+          <view class="cabinet-body">
+            <view class="cabinet-name">{{item.name}}</view>
+            <view class="cabinet-stats">
+              <text>总: {{item.stats.total || 0}}</text>
+              <text wx:if="{{item.stats.borrowed}}" class="borrowed">借: {{item.stats.borrowed}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty" wx:if="{{cabinets.length === 0}}">
+        <text>暂无柜子数据</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>

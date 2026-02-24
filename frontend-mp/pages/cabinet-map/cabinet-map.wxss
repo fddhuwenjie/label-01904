@@ -1,0 +1,156 @@
+.cabinet-map-page {
+  min-height: 100vh;
+  background: #f5f7fa;
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-bar {
+  padding: 16rpx 24rpx;
+  background: #fff;
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 16rpx 24rpx;
+  background: #f3f4f6;
+  border-radius: 24rpx;
+  font-size: 26rpx;
+  color: #374151;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 40rpx;
+  padding: 20rpx 24rpx;
+  background: #fff;
+  border-top: 1rpx solid #f3f4f6;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+  color: #6b7280;
+}
+
+.legend-item text {
+  margin-left: 12rpx;
+}
+
+.dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 8rpx;
+  background-color: #9ca3af;
+}
+
+.dot.dot-normal {
+  background-color: #10b981;
+}
+
+.dot.dot-borrowed {
+  background-color: #f59e0b;
+}
+
+.dot.dot-empty {
+  background-color: #9ca3af;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 0;
+  color: #9ca3af;
+}
+
+.loading-spinner {
+  width: 48rpx;
+  height: 48rpx;
+  border: 4rpx solid #e5e7eb;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 16rpx;
+  box-sizing: border-box;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.map-scroll {
+  flex: 1;
+  width: 100%;
+}
+
+.map-container {
+  padding: 24rpx;
+}
+
+.cabinet-row {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.cabinet-item {
+  width: 240rpx;
+  flex-shrink: 0;
+  background: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+  border: 2rpx solid #e5e7eb;
+}
+
+.cabinet-item.has-borrowed {
+  border-color: #f59e0b;
+}
+
+.cabinet-item.is-empty {
+  opacity: 0.6;
+}
+
+.cabinet-header {
+  padding: 16rpx;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cabinet-body {
+  padding: 16rpx;
+}
+
+.cabinet-name {
+  font-size: 26rpx;
+  color: #374151;
+  margin-bottom: 8rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cabinet-stats {
+  display: flex;
+  gap: 16rpx;
+  font-size: 22rpx;
+  color: #9ca3af;
+}
+
+.cabinet-stats .borrowed {
+  color: #f59e0b;
+}
+
+.empty {
+  display: flex;
+  justify-content: center;
+  padding: 100rpx 0;
+  color: #9ca3af;
+}

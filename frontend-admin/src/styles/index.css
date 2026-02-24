@@ -1,0 +1,286 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+:root {
+  --primary-color: #2563eb;
+  --primary-light: #3b82f6;
+  --primary-dark: #1d4ed8;
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+  --info-color: #6b7280;
+  --bg-color: #f3f4f6;
+  --card-bg: #ffffff;
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+  --border-color: #e5e7eb;
+}
+
+.el-menu--horizontal {
+  border-bottom: none !important;
+}
+
+.page-container {
+  padding: 24px;
+  background: var(--bg-color);
+  min-height: calc(100vh - 60px);
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stat-card {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+  color: white;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.stat-card.success {
+  background: linear-gradient(135deg, var(--success-color) 0%, #34d399 100%);
+}
+
+.stat-card.warning {
+  background: linear-gradient(135deg, var(--warning-color) 0%, #fbbf24 100%);
+}
+
+.stat-card.danger {
+  background: linear-gradient(135deg, var(--danger-color) 0%, #f87171 100%);
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.stat-label {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.status-tag {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-normal {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-borrowed {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-archived {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.status-destroyed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.search-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.el-button--primary:not(.is-link) {
+  background: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  color: #ffffff !important;
+}
+
+.el-button--primary:not(.is-link):hover {
+  background: var(--primary-light) !important;
+  border-color: var(--primary-light) !important;
+  color: #ffffff !important;
+}
+
+.el-button--success:not(.is-link) {
+  background: var(--success-color) !important;
+  border-color: var(--success-color) !important;
+  color: #ffffff !important;
+}
+
+.el-button--success:not(.is-link):hover {
+  background: #059669 !important;
+  border-color: #059669 !important;
+  color: #ffffff !important;
+}
+
+.el-button--warning:not(.is-link) {
+  background: var(--warning-color) !important;
+  border-color: var(--warning-color) !important;
+  color: #ffffff !important;
+}
+
+.el-button--warning:not(.is-link):hover {
+  background: #d97706 !important;
+  border-color: #d97706 !important;
+  color: #ffffff !important;
+}
+
+.el-button--danger:not(.is-link) {
+  background: var(--danger-color) !important;
+  border-color: var(--danger-color) !important;
+  color: #ffffff !important;
+}
+
+.el-button--danger:not(.is-link):hover {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+.el-button--info:not(.is-link) {
+  background: var(--info-color) !important;
+  border-color: var(--info-color) !important;
+  color: #ffffff !important;
+}
+
+.el-button--info:not(.is-link):hover {
+  background: #4b5563 !important;
+  border-color: #4b5563 !important;
+  color: #ffffff !important;
+}
+
+/* Link按钮样式 - 表格操作按钮 */
+.el-button.is-link,
+.el-button--primary.is-link,
+.el-button--danger.is-link {
+  background: transparent !important;
+  border: none !important;
+  padding: 4px 8px !important;
+  font-weight: 500 !important;
+}
+
+/* Element Plus link 属性按钮 */
+.el-table .el-button[link],
+.el-table .el-button.is-link {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.el-table .el-button--primary[link],
+.el-table .el-button--primary.is-link {
+  color: var(--primary-color) !important;
+}
+
+.el-table .el-button--primary[link]:hover,
+.el-table .el-button--primary.is-link:hover {
+  color: var(--primary-light) !important;
+  background: rgba(37, 99, 235, 0.08) !important;
+}
+
+.el-table .el-button--danger[link],
+.el-table .el-button--danger.is-link {
+  color: var(--danger-color) !important;
+}
+
+.el-table .el-button--danger[link]:hover,
+.el-table .el-button--danger.is-link:hover {
+  color: #dc2626 !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+}
+
+/* 弹窗样式优化 */
+.el-dialog {
+  border-radius: 12px !important;
+}
+
+.el-dialog__header {
+  padding: 16px 20px !important;
+  border-bottom: 1px solid var(--border-color);
+  margin-right: 0 !important;
+}
+
+.el-dialog__title {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: var(--text-primary) !important;
+}
+
+.el-dialog__body {
+  padding: 20px !important;
+}
+
+.el-dialog__footer {
+  padding: 12px 20px !important;
+  border-top: 1px solid var(--border-color);
+}
+
+/* 表单样式优化 */
+.el-form-item {
+  margin-bottom: 16px !important;
+}
+
+.el-form-item__label {
+  font-weight: 500 !important;
+  color: var(--text-primary) !important;
+}
+
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  border-radius: 8px !important;
+}
+
+.el-input-number {
+  width: 100% !important;
+}
+
+.el-input-number .el-input__wrapper {
+  padding-left: 40px !important;
+  padding-right: 40px !important;
+}
+
+/* 表格操作按钮间距 */
+.el-table .el-button + .el-button {
+  margin-left: 4px;
+}
+
+/* 表格行高优化 */
+.el-table td.el-table__cell {
+  padding: 10px 0 !important;
+}

@@ -1,0 +1,8 @@
+{
+  "name": "file-cabinet-mp",
+  "version": "1.0.0",
+  "description": "文件柜位置检索系统微信小程序",
+  "dependencies": {
+    "@vant/weapp": "^1.11.6"
+  }
+}
