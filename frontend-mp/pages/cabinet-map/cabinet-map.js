@@ -7,7 +7,9 @@ Page({
     selectedRoom: '',
     selectedRoomLabel: '全部房间',
     cabinets: [],
-    layoutRows: []
+    layoutRows: [],
+    highlightCabinetId: null,
+    highlightInfo: null
   },
 
   onLoad: function() {
@@ -16,6 +18,23 @@ Page({
   },
 
   onShow: function() {
+    // 检查是否有高亮信息
+    var highlight = app.globalData.highlightCabinet
+    if (highlight) {
+      this.setData({
+        highlightCabinetId: highlight.cabinetId,
+        highlightInfo: highlight
+      })
+      // 清除全局变量
+      app.globalData.highlightCabinet = null
+      
+      // 显示提示
+      wx.showToast({
+        title: '已定位到 ' + highlight.cabinetNo,
+        icon: 'none',
+        duration: 2000
+      })
+    }
     this.fetchLayout()
   },
 
@@ -49,6 +68,12 @@ Page({
     }).then(function(res) {
       if (res.code === 0) {
         var cabinets = res.data.cabinets || []
+        var highlightId = that.data.highlightCabinetId
+        
+        // 标记高亮柜子
+        for (var i = 0; i < cabinets.length; i++) {
+          cabinets[i].isHighlight = (cabinets[i].id === highlightId)
+        }
         
         // 按行分组
         var rowsMap = {}
@@ -89,5 +114,13 @@ Page({
   goCabinetDetail: function(e) {
     var id = e.currentTarget.dataset.id
     wx.navigateTo({ url: '/pages/cabinet-detail/cabinet-detail?id=' + id })
+  },
+
+  clearHighlight: function() {
+    this.setData({
+      highlightCabinetId: null,
+      highlightInfo: null
+    })
+    this.fetchLayout()
   }
 })

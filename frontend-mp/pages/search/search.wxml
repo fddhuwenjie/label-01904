@@ -44,6 +44,7 @@
   <!-- 结果统计 -->
   <view class="result-count" wx:if="{{!loading && list.length > 0 && !showHistory}}">
     共找到 <text class="primary-color">{{total}}</text> 条结果
+    <text class="offline-tag" wx:if="{{isOfflineResult}}">（离线缓存）</text>
   </view>
 
   <!-- 加载中 -->
@@ -77,6 +78,7 @@
       </view>
       <view class="card-actions">
         <van-button size="mini" icon="records" plain type="primary" catchtap="copyFileLocation" data-item="{{item}}">复制</van-button>
+        <van-button size="mini" icon="location-o" plain type="primary" catchtap="goToCabinetMap" data-item="{{item}}">导航</van-button>
         <button class="share-btn" open-type="share" catchtap="setShareFile" data-id="{{item.id}}">
           <van-button size="mini" icon="share-o" plain type="primary">分享</van-button>
         </button>

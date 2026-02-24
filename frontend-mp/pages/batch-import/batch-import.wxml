@@ -1,0 +1,49 @@
+<view class="page">
+  <view class="header">
+    <view class="title">批量导入</view>
+    <view class="desc">支持Excel文件导入，请按模板格式准备数据</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">导入说明</view>
+    <view class="tips">
+      <view class="tip-item">1. 请先下载Excel模板</view>
+      <view class="tip-item">2. 按模板格式填写数据</view>
+      <view class="tip-item">3. 选择文件上传导入</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <van-button type="primary" block bind:click="downloadTemplate">
+      下载Excel模板
+    </van-button>
+  </view>
+
+  <view class="card">
+    <van-button type="info" block bind:click="chooseFile">
+      选择Excel文件
+    </van-button>
+    <view class="file-info" wx:if="{{selectedFile}}">
+      已选择: {{selectedFile.name}}
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{selectedFile}}">
+    <van-button type="success" block loading="{{uploading}}" bind:click="uploadFile">
+      开始导入
+    </van-button>
+  </view>
+
+  <view class="result-card" wx:if="{{importResult}}">
+    <view class="result-title">导入结果</view>
+    <view class="result-item success">成功: {{importResult.success}} 条</view>
+    <view class="result-item error" wx:if="{{importResult.failed > 0}}">失败: {{importResult.failed}} 条</view>
+    <view class="error-list" wx:if="{{importResult.errors && importResult.errors.length > 0}}">
+      <view class="error-item" wx:for="{{importResult.errors}}" wx:key="index">
+        第{{item.row}}行: {{item.message}}
+      </view>
+    </view>
+  </view>
+</view>
+
+<van-toast id="van-toast" />

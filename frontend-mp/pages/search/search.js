@@ -1,6 +1,10 @@
 const app = getApp()
 import Toast from '@vant/weapp/toast/toast'
 
+// 离线缓存配置
+var CACHE_KEY = 'searchResultCache'
+var CACHE_EXPIRE = 30 * 60 * 1000 // 30分钟过期
+
 Page({
   data: {
     keyword: '',
@@ -29,7 +33,8 @@ Page({
     searchHistory: [],
     showHistory: true,
     showDeptPicker: false,
-    showStatusPicker: false
+    showStatusPicker: false,
+    isOfflineResult: false
   },
 
   onLoad: function(options) {
@@ -43,6 +48,46 @@ Page({
 
   onShow: function() {
     this.loadSearchHistory()
+  },
+
+  // 生成缓存key
+  getCacheKey: function() {
+    return this.data.keyword + '_' + this.data.selectedDepartment + '_' + this.data.selectedStatus
+  },
+
+  // 保存搜索结果到缓存
+  saveToCache: function(list, total) {
+    var cacheKey = this.getCacheKey()
+    if (!cacheKey) return
+    
+    var cache = wx.getStorageSync(CACHE_KEY) || {}
+    cache[cacheKey] = {
+      list: list,
+      total: total,
+      timestamp: Date.now()
+    }
+    // 只保留最近10条缓存
+    var keys = Object.keys(cache)
+    if (keys.length > 10) {
+      var oldest = keys.sort(function(a, b) {
+        return cache[a].timestamp - cache[b].timestamp
+      })[0]
+      delete cache[oldest]
+    }
+    wx.setStorageSync(CACHE_KEY, cache)
+  },
+
+  // 从缓存获取搜索结果
+  getFromCache: function() {
+    var cacheKey = this.getCacheKey()
+    if (!cacheKey) return null
+    
+    var cache = wx.getStorageSync(CACHE_KEY) || {}
+    var cached = cache[cacheKey]
+    if (cached && (Date.now() - cached.timestamp < CACHE_EXPIRE)) {
+      return cached
+    }
+    return null
   },
 
   loadSearchHistory: function() {
@@ -166,7 +211,23 @@ Page({
       return
     }
 
-    this.setData({ loading: true })
+    // 先尝试从缓存获取
+    if (this.data.page === 1) {
+      var cached = this.getFromCache()
+      if (cached) {
+        this.setData({
+          list: cached.list,
+          total: cached.total,
+          isOfflineResult: true,
+          loading: false
+        })
+        // 后台静默刷新
+        this.silentRefresh()
+        return
+      }
+    }
+
+    this.setData({ loading: true, isOfflineResult: false })
     
     var openid = wx.getStorageSync('openid') || 'default'
     app.request({
@@ -186,11 +247,65 @@ Page({
           list: newList,
           total: res.data.total
         })
+        // 缓存第一页结果
+        if (that.data.page === 1) {
+          that.saveToCache(newList, res.data.total)
+        }
       }
     }).catch(function(err) {
-      Toast.fail('搜索失败')
+      // 网络失败时尝试离线索引搜索
+      var offlineResults = app.offlineSearch(that.data.keyword)
+      if (offlineResults.length > 0) {
+        that.setData({
+          list: offlineResults,
+          total: offlineResults.length,
+          isOfflineResult: true
+        })
+        Toast('离线模式，显示本地数据')
+      } else {
+        // 再尝试使用历史缓存
+        var cached = that.getFromCache()
+        if (cached) {
+          that.setData({
+            list: cached.list,
+            total: cached.total,
+            isOfflineResult: true
+          })
+          Toast('网络不佳，显示缓存结果')
+        } else {
+          Toast.fail('搜索失败')
+        }
+      }
     }).finally(function() {
       that.setData({ loading: false })
+    })
+  },
+
+  // 静默刷新缓存
+  silentRefresh: function() {
+    var that = this
+    var openid = wx.getStorageSync('openid') || 'default'
+    app.request({
+      url: '/files/search',
+      data: {
+        keyword: this.data.keyword,
+        department: this.data.selectedDepartment,
+        status: this.data.selectedStatus,
+        page: 1,
+        pageSize: this.data.pageSize
+      },
+      header: { openid: openid }
+    }).then(function(res) {
+      if (res.code === 0) {
+        that.setData({
+          list: res.data.list,
+          total: res.data.total,
+          isOfflineResult: false
+        })
+        that.saveToCache(res.data.list, res.data.total)
+      }
+    }).catch(function() {
+      // 静默刷新失败不提示
     })
   },
 
@@ -239,5 +354,28 @@ Page({
       this.setData({ page: this.data.page + 1 })
       this.search()
     }
+  },
+
+  goToCabinetMap: function(e) {
+    var item = e.currentTarget.dataset.item
+    if (!item.cabinet_id) {
+      wx.showToast({ title: '暂无柜位信息', icon: 'none' })
+      return
+    }
+    // 跳转到柜位图并高亮该柜子
+    wx.switchTab({
+      url: '/pages/cabinet-map/cabinet-map',
+      success: function() {
+        // 通过全局变量传递高亮信息
+        var app = getApp()
+        app.globalData.highlightCabinet = {
+          cabinetId: item.cabinet_id,
+          cabinetNo: item.cabinet_no,
+          layer: item.layer,
+          position: item.position,
+          fileNo: item.file_no
+        }
+      }
+    })
   }
 })

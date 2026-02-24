@@ -1,0 +1,63 @@
+<view class="page">
+  <van-search
+    value="{{ keyword }}"
+    placeholder="搜索文件"
+    shape="round"
+    bind:search="onSearch"
+    bind:change="onKeywordChange"
+  />
+
+  <view class="action-bar">
+    <van-button size="small" type="primary" icon="plus" bind:click="addFile">新增文件</van-button>
+  </view>
+
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <van-loading size="24px" vertical>加载中...</van-loading>
+  </view>
+
+  <view class="file-list" wx:if="{{!loading}}">
+    <view class="file-item" wx:for="{{list}}" wx:key="id">
+      <view class="file-info" bindtap="viewFile" data-id="{{item.id}}">
+        <view class="file-no">{{item.file_no}}</view>
+        <view class="file-name">{{item.name}}</view>
+        <view class="file-location" wx:if="{{item.cabinet_no}}">
+          {{item.cabinet_no}} / 第{{item.layer}}层 / 第{{item.position}}位
+        </view>
+      </view>
+      <view class="file-actions">
+        <van-button size="mini" type="primary" plain bind:click="editFile" data-item="{{item}}">编辑</van-button>
+        <van-button size="mini" type="danger" plain bind:click="deleteFile" data-item="{{item}}">删除</van-button>
+      </view>
+    </view>
+
+    <van-empty wx:if="{{list.length === 0}}" description="暂无文件" />
+  </view>
+</view>
+
+<!-- 编辑弹窗 -->
+<van-popup show="{{showEditPopup}}" position="bottom" round closeable bind:close="closeEditPopup" custom-style="height: 80%;">
+  <view class="popup-content">
+    <view class="popup-title">{{editMode === 'add' ? '新增文件' : '编辑文件'}}</view>
+    <van-cell-group inset>
+      <van-field value="{{editForm.file_no}}" label="文件编号" placeholder="请输入" required bind:change="onFieldChange" data-field="file_no" />
+      <van-field value="{{editForm.name}}" label="文件名称" placeholder="请输入" required bind:change="onFieldChange" data-field="name" />
+      <van-field value="{{editForm.department}}" label="所属部门" placeholder="请输入" bind:change="onFieldChange" data-field="department" />
+      <van-field value="{{editForm.category}}" label="文件分类" placeholder="请输入" bind:change="onFieldChange" data-field="category" />
+      <van-cell title="所在柜子" is-link value="{{editForm.cabinet_no || '请选择'}}" bind:click="showCabinetPicker" />
+      <van-field value="{{editForm.layer}}" label="层数" type="number" placeholder="请输入" bind:change="onFieldChange" data-field="layer" />
+      <van-field value="{{editForm.position}}" label="位置" type="number" placeholder="请输入" bind:change="onFieldChange" data-field="position" />
+      <van-field value="{{editForm.remark}}" label="备注" type="textarea" placeholder="请输入" bind:change="onFieldChange" data-field="remark" />
+    </van-cell-group>
+    <view class="popup-actions">
+      <van-button type="primary" block loading="{{saving}}" bind:click="saveFile">保存</van-button>
+    </view>
+  </view>
+</van-popup>
+
+<!-- 柜子选择器 -->
+<van-popup show="{{showCabinetPopup}}" position="bottom" bind:close="closeCabinetPicker">
+  <van-picker columns="{{cabinetColumns}}" bind:confirm="onCabinetConfirm" bind:cancel="closeCabinetPicker" show-toolbar title="选择柜子" />
+</van-popup>
+
+<van-toast id="van-toast" />
+<van-dialog id="van-dialog" />

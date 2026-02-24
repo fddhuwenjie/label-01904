@@ -12,11 +12,11 @@
 
   <view class="action-area">
     <view class="action-btn primary" bindtap="startScan">
-      <image src="/images/scan-white.svg" mode="aspectFit" />
+      <image src="/images/scan-white.svg" mode="aspectFit" lazy-load />
       <text>开始扫码</text>
     </view>
     <view class="action-btn" bindtap="inputCode">
-      <image src="/images/edit.svg" mode="aspectFit" />
+      <image src="/images/edit.svg" mode="aspectFit" lazy-load />
       <text>手动输入</text>
     </view>
   </view>

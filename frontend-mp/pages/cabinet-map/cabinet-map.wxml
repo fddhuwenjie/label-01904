@@ -7,6 +7,16 @@
     </picker>
   </view>
 
+  <!-- 高亮提示 -->
+  <view class="highlight-tip" wx:if="{{highlightInfo}}">
+    <view class="highlight-content">
+      <text>📍 已定位: {{highlightInfo.cabinetNo}}</text>
+      <text wx:if="{{highlightInfo.fileNo}}"> - {{highlightInfo.fileNo}}</text>
+      <text wx:if="{{highlightInfo.layer}}"> (第{{highlightInfo.layer}}层第{{highlightInfo.position}}位)</text>
+    </view>
+    <van-button size="mini" type="default" bind:click="clearHighlight">清除</van-button>
+  </view>
+
   <view class="legend">
     <view class="legend-item">
       <view class="dot dot-normal"></view>
@@ -20,6 +30,10 @@
       <view class="dot dot-empty"></view>
       <text>空柜</text>
     </view>
+    <view class="legend-item" wx:if="{{highlightCabinetId}}">
+      <view class="dot dot-highlight"></view>
+      <text>定位</text>
+    </view>
   </view>
 
   <view class="loading" wx:if="{{loading}}">
@@ -31,13 +45,13 @@
     <view class="map-container">
       <view class="cabinet-row" wx:for="{{layoutRows}}" wx:key="index" wx:for-item="row">
         <view 
-          class="cabinet-item {{item.stats.borrowed > 0 ? 'has-borrowed' : ''}} {{item.stats.total === 0 ? 'is-empty' : ''}}"
+          class="cabinet-item {{item.stats.borrowed > 0 ? 'has-borrowed' : ''}} {{item.stats.total === 0 ? 'is-empty' : ''}} {{item.isHighlight ? 'is-highlight' : ''}}"
           wx:for="{{row}}"
           wx:key="id"
           bindtap="goCabinetDetail"
           data-id="{{item.id}}"
         >
-          <view class="cabinet-header" style="background: {{item.color}}">
+          <view class="cabinet-header" style="background: {{item.isHighlight ? '#ef4444' : item.color}}">
             {{item.cabinet_no}}
           </view>
           <view class="cabinet-body">

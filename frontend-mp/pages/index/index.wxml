@@ -9,10 +9,11 @@
 
   <!-- 快捷操作 - 使用 Vant Grid -->
   <view class="card">
-    <van-grid column-num="3" border="{{ false }}">
+    <van-grid column-num="4" border="{{ false }}">
       <van-grid-item icon="scan" text="扫码查询" bind:click="goScan" />
       <van-grid-item icon="location-o" text="柜位图" bind:click="goCabinetMap" />
       <van-grid-item icon="search" text="高级搜索" bind:click="goSearch" />
+      <van-grid-item icon="upgrade" text="批量导入" bind:click="goBatchImport" />
     </van-grid>
   </view>
 

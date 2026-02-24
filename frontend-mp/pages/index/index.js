@@ -100,5 +100,15 @@ Page({
   goFileDetail: function(e) {
     var id = e.currentTarget.dataset.id
     wx.navigateTo({ url: '/pages/file-detail/file-detail?id=' + id })
+  },
+
+  goBatchImport: function() {
+    // 检查权限
+    var userInfo = wx.getStorageSync('userInfo')
+    if (!userInfo || (userInfo.role !== 'admin' && userInfo.role !== 'manager')) {
+      wx.showToast({ title: '需要管理员权限', icon: 'none' })
+      return
+    }
+    wx.navigateTo({ url: '/pages/batch-import/batch-import' })
   }
 })

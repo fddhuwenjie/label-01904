@@ -1,0 +1,48 @@
+<view class="page">
+  <view class="action-bar">
+    <van-button size="small" type="primary" icon="plus" bind:click="addCabinet">新增柜子</van-button>
+  </view>
+
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <van-loading size="24px" vertical>加载中...</van-loading>
+  </view>
+
+  <view class="cabinet-list" wx:if="{{!loading}}">
+    <view class="cabinet-item" wx:for="{{list}}" wx:key="id">
+      <view class="cabinet-info" bindtap="viewCabinet" data-id="{{item.id}}">
+        <view class="cabinet-no">{{item.cabinet_no}}</view>
+        <view class="cabinet-meta">
+          <text>{{item.layers}}层</text>
+          <text class="divider">|</text>
+          <text>{{item.location || '未设置位置'}}</text>
+        </view>
+        <view class="cabinet-desc" wx:if="{{item.description}}">{{item.description}}</view>
+      </view>
+      <view class="cabinet-actions">
+        <van-button size="mini" type="primary" plain bind:click="editCabinet" data-item="{{item}}">编辑</van-button>
+        <van-button size="mini" type="danger" plain bind:click="deleteCabinet" data-item="{{item}}">删除</van-button>
+      </view>
+    </view>
+
+    <van-empty wx:if="{{list.length === 0}}" description="暂无柜子" />
+  </view>
+</view>
+
+<!-- 编辑弹窗 -->
+<van-popup show="{{showEditPopup}}" position="bottom" round closeable bind:close="closeEditPopup" custom-style="height: 70%;">
+  <view class="popup-content">
+    <view class="popup-title">{{editMode === 'add' ? '新增柜子' : '编辑柜子'}}</view>
+    <van-cell-group inset>
+      <van-field value="{{editForm.cabinet_no}}" label="柜子编号" placeholder="请输入" required bind:change="onFieldChange" data-field="cabinet_no" />
+      <van-field value="{{editForm.layers}}" label="层数" type="number" placeholder="请输入" required bind:change="onFieldChange" data-field="layers" />
+      <van-field value="{{editForm.location}}" label="位置" placeholder="请输入" bind:change="onFieldChange" data-field="location" />
+      <van-field value="{{editForm.description}}" label="描述" type="textarea" placeholder="请输入" bind:change="onFieldChange" data-field="description" />
+    </van-cell-group>
+    <view class="popup-actions">
+      <van-button type="primary" block loading="{{saving}}" bind:click="saveCabinet">保存</van-button>
+    </view>
+  </view>
+</van-popup>
+
+<van-toast id="van-toast" />
+<van-dialog id="van-dialog" />

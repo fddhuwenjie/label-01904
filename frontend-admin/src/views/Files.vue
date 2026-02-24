@@ -166,9 +166,10 @@
 
     <el-dialog v-model="qrcodeVisible" title="文件二维码" width="400px">
       <div class="qrcode-container">
-        <img :src="qrcodeUrl" alt="二维码" />
+        <img :src="qrcodeUrl" alt="二维码" ref="qrcodeImg" />
         <p>{{ currentFile?.file_no }}</p>
         <p>{{ currentFile?.name }}</p>
+        <el-button type="primary" @click="downloadQrcode">下载二维码</el-button>
       </div>
     </el-dialog>
   </div>
@@ -297,6 +298,18 @@ const handleQrcode = async (row) => {
   }
 }
 
+const downloadQrcode = () => {
+  if (!qrcodeUrl.value || !currentFile.value) return
+  
+  const link = document.createElement('a')
+  link.href = qrcodeUrl.value
+  link.download = `${currentFile.value.file_no}_qrcode.png`
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  ElMessage.success('下载成功')
+}
+
 const handleImport = async (file) => {
   try {
     const res = await uploadApi.importFiles(file)
@@ -354,10 +367,15 @@ onMounted(() => {
 .qrcode-container img {
   width: 200px;
   height: 200px;
+  margin-bottom: 16px;
 }
 
 .qrcode-container p {
   margin: 8px 0;
   color: #374151;
+}
+
+.qrcode-container .el-button {
+  margin-top: 16px;
 }
 </style>

@@ -6,7 +6,12 @@
     "pages/scan/scan",
     "pages/file-detail/file-detail",
     "pages/cabinet-detail/cabinet-detail",
-    "pages/my/my"
+    "pages/my/my",
+    "pages/batch-import/batch-import",
+    "pages/data-backup/data-backup",
+    "pages/file-manage/file-manage",
+    "pages/cabinet-manage/cabinet-manage",
+    "pages/operation-logs/operation-logs"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -65,7 +70,10 @@
     "van-dialog": "@vant/weapp/dialog/index",
     "van-action-sheet": "@vant/weapp/action-sheet/index",
     "van-field": "@vant/weapp/field/index",
-    "van-picker": "@vant/weapp/picker/index"
+    "van-picker": "@vant/weapp/picker/index",
+    "van-switch": "@vant/weapp/switch/index",
+    "van-radio": "@vant/weapp/radio/index",
+    "van-radio-group": "@vant/weapp/radio-group/index"
   },
   "sitemapLocation": "sitemap.json",
   "style": "v2"

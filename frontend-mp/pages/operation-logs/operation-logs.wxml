@@ -1,0 +1,33 @@
+<view class="logs-page">
+  <view class="logs-header">
+    <text class="logs-title">操作日志</text>
+    <text class="logs-count">共 {{total}} 条记录</text>
+  </view>
+
+  <view class="logs-list">
+    <view class="log-item" wx:for="{{logs}}" wx:key="id">
+      <view class="log-header">
+        <view class="log-action {{item.action}}">
+          {{actionMap[item.action] || item.action}}
+        </view>
+        <view class="log-module">{{moduleMap[item.module] || item.module}}</view>
+        <view class="log-time">{{item.created_at}}</view>
+      </view>
+      <view class="log-content">{{item.content}}</view>
+      <view class="log-user">
+        <text class="user-icon">👤</text>
+        <text>{{item.username || '系统'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="loading-more" wx:if="{{loading}}">
+    <van-loading size="20px">加载中...</van-loading>
+  </view>
+
+  <view class="no-more" wx:if="{{!hasMore && logs.length > 0}}">
+    没有更多了
+  </view>
+
+  <van-empty wx:if="{{!loading && logs.length === 0}}" description="暂无操作日志" />
+</view>

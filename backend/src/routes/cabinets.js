@@ -168,12 +168,17 @@ router.post('/', authMiddleware, adminMiddleware, async (req, res) => {
       [cabinet_no, name, location, room, floor, building, layers || 5, columns || 3, row_index || 0, col_index || 0, color || '#409EFF', description]
     );
 
+    // 自动生成二维码并保存
+    const qrData = JSON.stringify({ type: 'cabinet', cabinet_no: cabinet_no });
+    const qrcode = await QRCode.toDataURL(qrData);
+    await pool.query('UPDATE cabinet_info SET qrcode = ? WHERE id = ?', [qrcode, result.insertId]);
+
     await pool.query(
       'INSERT INTO operation_log (user_id, username, action, module, target_id, target_type, content) VALUES (?, ?, ?, ?, ?, ?, ?)',
       [req.user.id, req.user.username, 'create', 'cabinet', result.insertId, 'cabinet', `创建柜子: ${name}`]
     );
 
-    res.json({ code: 0, data: { id: result.insertId }, message: '创建成功' });
+    res.json({ code: 0, data: { id: result.insertId, qrcode }, message: '创建成功' });
   } catch (error) {
     if (error.code === 'ER_DUP_ENTRY') {
       return res.status(400).json({ code: 400, message: '柜子编号已存在' });

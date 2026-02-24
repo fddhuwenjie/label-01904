@@ -120,3 +120,8 @@
 .share-btn::after {
   display: none;
 }
+
+.offline-tag {
+  color: #f59e0b;
+  font-size: 22rpx;
+}

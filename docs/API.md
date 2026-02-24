@@ -567,7 +567,78 @@ Authorization: Bearer <token>
 
 ## 数据导入导出接口
 
-### 1. 批量导入文件
+### 1. 下载导入模板
+
+**GET** `/files/template`
+
+**响应**: CSV模板文件下载
+
+**模板字段说明**
+| 字段 | 说明 | 必填 |
+|------|------|------|
+| file_no | 文件编号 | 是 |
+| name | 文件名称 | 是 |
+| department | 所属部门 | 否 |
+| category | 文件分类 | 否 |
+| cabinet_no | 柜子编号 | 否 |
+| layer | 层数 | 否 |
+| position | 位置 | 否 |
+| box_no | 盒号 | 否 |
+| status | 状态(normal/borrowed/archived) | 否 |
+| description | 描述 | 否 |
+| tags | 标签 | 否 |
+
+### 2. 数据导出
+
+**GET** `/files/export`
+
+**请求头**
+```
+Authorization: Bearer <token>
+```
+
+**请求参数**
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| files | string | 否 | 是否导出文件数据(1/0) |
+| cabinets | string | 否 | 是否导出柜子数据(1/0) |
+| logs | string | 否 | 是否导出操作日志(1/0) |
+| format | string | 否 | 导出格式(json/excel)，默认json |
+
+**响应**: JSON或CSV文件下载
+
+### 3. 批量导入文件
+
+**POST** `/files/import`
+
+**请求头**
+```
+Authorization: Bearer <token>
+Content-Type: multipart/form-data
+```
+
+**权限要求**: 管理员
+
+**请求参数**
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| file | file | 是 | Excel/CSV文件 |
+
+**响应示例**
+```json
+{
+  "code": 0,
+  "data": {
+    "success": 10,
+    "failed": 2,
+    "errors": [
+      { "row": 3, "message": "缺少必填字段file_no或name" }
+    ]
+  }
+}
+```
+
+### 4. 旧版批量导入（兼容）
 
 **POST** `/upload/import-files`
 
@@ -599,7 +670,7 @@ Content-Type: multipart/form-data
 }
 ```
 
-### 2. 导出文件数据
+### 5. 旧版导出文件数据（兼容）
 
 **GET** `/upload/export-files`
 
@@ -617,13 +688,13 @@ Authorization: Bearer <token>
 
 **响应**: Excel文件下载
 
-### 3. 下载导入模板
+### 6. 旧版下载导入模板（兼容）
 
 **GET** `/upload/template`
 
 **响应**: Excel模板文件下载
 
-### 4. 数据备份
+### 7. 旧版数据备份（兼容）
 
 **GET** `/upload/backup`
 

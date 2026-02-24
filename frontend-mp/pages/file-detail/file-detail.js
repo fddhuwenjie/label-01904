@@ -4,6 +4,9 @@ Page({
   data: {
     loading: true,
     file: null,
+    showQrcodePopup: false,
+    qrcodeUrl: '',
+    qrcodeLoading: false,
     statusMap: {
       normal: '正常',
       borrowed: '借阅中',
@@ -93,6 +96,77 @@ Page({
     } else {
       wx.switchTab({ url: '/pages/cabinet-map/cabinet-map' })
     }
+  },
+
+  showQrcode: function() {
+    var that = this
+    this.setData({ showQrcodePopup: true, qrcodeLoading: true })
+    
+    // 如果已有二维码直接显示
+    if (this.data.file.qrcode) {
+      this.setData({ qrcodeUrl: this.data.file.qrcode, qrcodeLoading: false })
+      return
+    }
+    
+    // 调用接口生成二维码
+    app.request({
+      url: '/files/' + this.data.file.id + '/qrcode',
+      method: 'POST'
+    }).then(function(res) {
+      if (res.code === 0) {
+        that.setData({ qrcodeUrl: res.data.qrcode })
+      }
+    }).catch(function() {
+      wx.showToast({ title: '生成失败', icon: 'none' })
+    }).finally(function() {
+      that.setData({ qrcodeLoading: false })
+    })
+  },
+
+  closeQrcode: function() {
+    this.setData({ showQrcodePopup: false })
+  },
+
+  saveQrcode: function() {
+    var that = this
+    if (!this.data.qrcodeUrl) return
+    
+    // base64转临时文件
+    var base64Data = this.data.qrcodeUrl.replace(/^data:image\/\w+;base64,/, '')
+    var filePath = wx.env.USER_DATA_PATH + '/qrcode_' + Date.now() + '.png'
+    
+    var fs = wx.getFileSystemManager()
+    fs.writeFile({
+      filePath: filePath,
+      data: base64Data,
+      encoding: 'base64',
+      success: function() {
+        wx.saveImageToPhotosAlbum({
+          filePath: filePath,
+          success: function() {
+            wx.showToast({ title: '已保存到相册', icon: 'success' })
+          },
+          fail: function(err) {
+            if (err.errMsg.indexOf('auth deny') > -1) {
+              wx.showModal({
+                title: '提示',
+                content: '需要授权保存图片到相册',
+                success: function(res) {
+                  if (res.confirm) {
+                    wx.openSetting()
+                  }
+                }
+              })
+            } else {
+              wx.showToast({ title: '保存失败', icon: 'none' })
+            }
+          }
+        })
+      },
+      fail: function() {
+        wx.showToast({ title: '保存失败', icon: 'none' })
+      }
+    })
   },
 
   onShareAppMessage: function() {

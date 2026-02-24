@@ -9,7 +9,7 @@
     <view class="card-title">位置信息</view>
     <view class="location-box" wx:if="{{file.cabinet_no}}">
       <view class="location-icon">
-        <image src="/images/location-blue.svg" mode="aspectFit" />
+        <image src="/images/location-blue.svg" mode="aspectFit" lazy-load />
       </view>
       <view class="location-detail">
         <view class="location-main">{{file.cabinet_no}} - {{file.cabinet_name}}</view>
@@ -59,18 +59,36 @@
 
   <view class="action-bar">
     <view class="action-btn" bindtap="copyLocation">
-      <image src="/images/copy.svg" mode="aspectFit" />
+      <image src="/images/copy.svg" mode="aspectFit" lazy-load />
       <text>复制位置</text>
     </view>
+    <view class="action-btn" bindtap="showQrcode">
+      <text class="action-icon">📱</text>
+      <text>二维码</text>
+    </view>
     <view class="action-btn" bindtap="goCabinetMap">
-      <image src="/images/location-gray.svg" mode="aspectFit" />
+      <image src="/images/location-gray.svg" mode="aspectFit" lazy-load />
       <text>查看柜位</text>
     </view>
     <button class="action-btn share-btn" open-type="share">
-      <image src="/images/share.svg" mode="aspectFit" />
+      <image src="/images/share.svg" mode="aspectFit" lazy-load />
       <text>分享</text>
     </button>
   </view>
+
+  <!-- 二维码弹窗 -->
+  <van-popup show="{{showQrcodePopup}}" position="center" round custom-style="padding: 40rpx;" bind:close="closeQrcode">
+    <view class="qrcode-popup">
+      <view class="qrcode-title">文件二维码</view>
+      <image class="qrcode-image" src="{{qrcodeUrl}}" mode="aspectFit" wx:if="{{qrcodeUrl}}" lazy-load />
+      <van-loading wx:if="{{qrcodeLoading}}" size="40px" />
+      <view class="qrcode-info">
+        <view class="qrcode-no">{{file.file_no}}</view>
+        <view class="qrcode-name">{{file.name}}</view>
+      </view>
+      <van-button type="primary" size="small" bindtap="saveQrcode">保存到相册</van-button>
+    </view>
+  </van-popup>
 </view>
 
 <view class="loading" wx:if="{{loading}}">

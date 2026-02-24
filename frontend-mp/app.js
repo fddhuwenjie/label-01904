@@ -3,7 +3,9 @@ App({
     // 开发环境使用本地地址，生产环境请替换为实际服务器地址
     baseUrl: 'http://localhost:3100/api',
     token: '',
-    userInfo: null
+    userInfo: null,
+    highlightCabinet: null,  // 用于柜位图高亮定位
+    offlineIndex: []  // 离线搜索索引
   },
 
   onLaunch() {
@@ -13,6 +15,47 @@ App({
       this.globalData.token = token
       this.globalData.userInfo = userInfo
     }
+    // 启动时同步离线索引
+    this.syncOfflineIndex()
+  },
+
+  // 同步离线搜索索引
+  syncOfflineIndex() {
+    var that = this
+    // 先加载本地缓存
+    var cached = wx.getStorageSync('offlineIndex')
+    if (cached && cached.data) {
+      this.globalData.offlineIndex = cached.data
+    }
+    
+    // 后台静默更新索引
+    this.request({
+      url: '/files/index',
+      method: 'GET'
+    }).then(function(res) {
+      if (res.code === 0 && res.data) {
+        that.globalData.offlineIndex = res.data
+        wx.setStorageSync('offlineIndex', {
+          data: res.data,
+          timestamp: Date.now()
+        })
+      }
+    }).catch(function() {
+      // 静默失败，使用本地缓存
+    })
+  },
+
+  // 离线搜索
+  offlineSearch(keyword) {
+    if (!keyword || !this.globalData.offlineIndex.length) {
+      return []
+    }
+    var kw = keyword.toLowerCase()
+    return this.globalData.offlineIndex.filter(function(item) {
+      return (item.file_no && item.file_no.toLowerCase().indexOf(kw) > -1) ||
+             (item.name && item.name.toLowerCase().indexOf(kw) > -1) ||
+             (item.department && item.department.toLowerCase().indexOf(kw) > -1)
+    }).slice(0, 50)
   },
 
   request(options) {

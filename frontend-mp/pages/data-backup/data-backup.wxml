@@ -1,0 +1,58 @@
+<view class="page">
+  <view class="header">
+    <view class="title">数据备份导出</view>
+    <view class="desc">导出系统数据用于备份或迁移</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">导出选项</view>
+    <van-cell-group inset>
+      <van-cell title="文件数据" label="导出所有文件信息">
+        <van-switch slot="right-icon" checked="{{exportFiles}}" bind:change="onFilesChange" />
+      </van-cell>
+      <van-cell title="柜子数据" label="导出所有柜子信息">
+        <van-switch slot="right-icon" checked="{{exportCabinets}}" bind:change="onCabinetsChange" />
+      </van-cell>
+      <van-cell title="操作日志" label="导出系统操作日志">
+        <van-switch slot="right-icon" checked="{{exportLogs}}" bind:change="onLogsChange" />
+      </van-cell>
+    </van-cell-group>
+  </view>
+
+  <view class="card">
+    <view class="card-title">导出格式</view>
+    <van-radio-group value="{{exportFormat}}" bind:change="onFormatChange">
+      <van-cell-group inset>
+        <van-cell title="Excel格式" clickable data-name="excel" bind:click="onFormatClick">
+          <van-radio slot="right-icon" name="excel" />
+        </van-cell>
+        <van-cell title="JSON格式" clickable data-name="json" bind:click="onFormatClick">
+          <van-radio slot="right-icon" name="json" />
+        </van-cell>
+      </van-cell-group>
+    </van-radio-group>
+  </view>
+
+  <view class="card">
+    <van-button type="primary" block loading="{{exporting}}" bind:click="startExport">
+      开始导出
+    </van-button>
+  </view>
+
+  <view class="history-card" wx:if="{{exportHistory.length > 0}}">
+    <view class="card-title">导出历史</view>
+    <view class="history-list">
+      <view class="history-item" wx:for="{{exportHistory}}" wx:key="id">
+        <view class="history-info">
+          <view class="history-name">{{item.filename}}</view>
+          <view class="history-time">{{item.time}}</view>
+        </view>
+        <van-button size="mini" type="primary" plain bind:click="redownload" data-url="{{item.url}}">
+          重新下载
+        </van-button>
+      </view>
+    </view>
+  </view>
+</view>
+
+<van-toast id="van-toast" />

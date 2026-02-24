@@ -23,6 +23,194 @@ const sanitizeInt = (value, defaultValue = 1, min = 1, max = 1000) => {
   return Math.max(min, Math.min(max, num));
 };
 
+// 下载导入模板
+router.get('/template', (req, res) => {
+  const XLSX = require('xlsx');
+  
+  // 创建工作簿
+  const wb = XLSX.utils.book_new();
+  
+  // 模板数据
+  const headers = ['file_no', 'name', 'department', 'category', 'cabinet_no', 'layer', 'position', 'box_no', 'status', 'description', 'tags'];
+  const headersCN = ['文件编号*', '文件名称*', '部门', '分类', '柜子编号', '层数', '位置', '盒号', '状态', '描述', '标签'];
+  const example = ['FILE001', '示例文件', '财务部', '合同', 'A-01', '1', '1', 'BOX001', 'normal', '这是一个示例文件', '重要,合同'];
+  const notes = ['必填', '必填', '选填', '选填', '选填', '数字', '数字', '选填', 'normal/borrowed/archived', '选填', '多个用逗号分隔'];
+  
+  const data = [headersCN, example, notes];
+  
+  // 创建工作表
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  
+  // 设置列宽
+  ws['!cols'] = headers.map(() => ({ wch: 15 }));
+  
+  // 添加工作表到工作簿
+  XLSX.utils.book_append_sheet(wb, ws, '导入模板');
+  
+  // 添加字段说明工作表
+  const helpData = [
+    ['字段名', '中文名', '是否必填', '说明'],
+    ['file_no', '文件编号', '是', '唯一标识，不可重复'],
+    ['name', '文件名称', '是', '文件的名称'],
+    ['department', '部门', '否', '所属部门'],
+    ['category', '分类', '否', '文件分类'],
+    ['cabinet_no', '柜子编号', '否', '如 A-01'],
+    ['layer', '层数', '否', '柜子的第几层，数字'],
+    ['position', '位置', '否', '该层的第几个位置，数字'],
+    ['box_no', '盒号', '否', '档案盒编号'],
+    ['status', '状态', '否', 'normal(正常)/borrowed(借阅中)/archived(已归档)'],
+    ['description', '描述', '否', '文件描述信息'],
+    ['tags', '标签', '否', '多个标签用逗号分隔']
+  ];
+  const wsHelp = XLSX.utils.aoa_to_sheet(helpData);
+  wsHelp['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 40 }];
+  XLSX.utils.book_append_sheet(wb, wsHelp, '字段说明');
+  
+  // 生成buffer
+  const buffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+  
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.setHeader('Content-Disposition', 'attachment; filename=import_template.xlsx');
+  res.send(buffer);
+});
+
+// 数据导出
+router.get('/export', authMiddleware, async (req, res) => {
+  try {
+    const { files: exportFiles, cabinets: exportCabinets, logs: exportLogs, format = 'json' } = req.query;
+    
+    const result = {};
+    
+    if (exportFiles === '1') {
+      const [fileList] = await pool.query(`
+        SELECT f.*, c.cabinet_no 
+        FROM file_info f 
+        LEFT JOIN cabinet_info c ON f.cabinet_id = c.id
+        ORDER BY f.created_at DESC
+      `);
+      result.files = fileList;
+    }
+    
+    if (exportCabinets === '1') {
+      const [cabinetList] = await pool.query('SELECT * FROM cabinet_info ORDER BY cabinet_no');
+      result.cabinets = cabinetList;
+    }
+    
+    if (exportLogs === '1') {
+      const [logList] = await pool.query('SELECT * FROM operation_log ORDER BY created_at DESC LIMIT 1000');
+      result.logs = logList;
+    }
+
+    result.exportTime = new Date().toISOString();
+    result.exportBy = req.user.username;
+
+    if (format === 'json') {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename=backup_' + Date.now() + '.json');
+      res.json(result);
+    } else {
+      // CSV格式导出文件数据
+      if (result.files && result.files.length > 0) {
+        const headers = Object.keys(result.files[0]);
+        const csvRows = [headers.join(',')];
+        result.files.forEach(file => {
+          const values = headers.map(h => {
+            const val = file[h];
+            if (val === null || val === undefined) return '';
+            const str = String(val).replace(/"/g, '""');
+            return str.includes(',') || str.includes('"') || str.includes('\n') ? `"${str}"` : str;
+          });
+          csvRows.push(values.join(','));
+        });
+        
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader('Content-Disposition', 'attachment; filename=backup_' + Date.now() + '.csv');
+        res.send('\uFEFF' + csvRows.join('\n'));
+      } else {
+        res.status(400).json({ code: 400, message: '没有可导出的数据' });
+      }
+    }
+  } catch (error) {
+    res.status(500).json({ code: 500, message: error.message });
+  }
+});
+
+// 批量导入
+router.post('/import', authMiddleware, adminMiddleware, async (req, res) => {
+  try {
+    // 这里简化处理，实际应该使用multer处理文件上传
+    // 并使用xlsx或csv-parser解析文件
+    const { data } = req.body; // 假设前端已解析为JSON数组
+    
+    if (!Array.isArray(data) || data.length === 0) {
+      return res.status(400).json({ code: 400, message: '无效的导入数据' });
+    }
+
+    let success = 0;
+    let failed = 0;
+    const errors = [];
+
+    for (let i = 0; i < data.length; i++) {
+      const row = data[i];
+      try {
+        if (!row.file_no || !row.name) {
+          errors.push({ row: i + 2, message: '缺少必填字段file_no或name' });
+          failed++;
+          continue;
+        }
+
+        // 查找柜子ID
+        let cabinetId = null;
+        if (row.cabinet_no) {
+          const [cabinets] = await pool.query('SELECT id FROM cabinet_info WHERE cabinet_no = ?', [row.cabinet_no]);
+          if (cabinets.length > 0) {
+            cabinetId = cabinets[0].id;
+          }
+        }
+
+        await pool.query(
+          `INSERT INTO file_info (file_no, name, department, category, cabinet_id, layer, position, box_no, status, description, tags, created_by)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE name = VALUES(name), department = VALUES(department), category = VALUES(category)`,
+          [row.file_no, row.name, row.department || null, row.category || null, cabinetId, row.layer || null, row.position || null, row.box_no || null, row.status || 'normal', row.description || null, row.tags || null, req.user.id]
+        );
+        success++;
+      } catch (err) {
+        errors.push({ row: i + 2, message: err.message });
+        failed++;
+      }
+    }
+
+    // 记录操作日志
+    await pool.query(
+      'INSERT INTO operation_log (user_id, username, action, module, content) VALUES (?, ?, ?, ?, ?)',
+      [req.user.id, req.user.username, 'import', 'file', `批量导入文件: 成功${success}条, 失败${failed}条`]
+    );
+
+    res.json({ code: 0, data: { success, failed, errors } });
+  } catch (error) {
+    res.status(500).json({ code: 500, message: error.message });
+  }
+});
+
+// 获取离线搜索索引（轻量级数据用于本地搜索）
+router.get('/index', async (req, res) => {
+  try {
+    const [files] = await pool.query(`
+      SELECT f.id, f.file_no, f.name, f.department, f.category, f.status,
+             c.cabinet_no, c.name as cabinet_name, c.room, c.floor, c.building
+      FROM file_info f
+      LEFT JOIN cabinet_info c ON f.cabinet_id = c.id
+      ORDER BY f.updated_at DESC
+      LIMIT 5000
+    `);
+    
+    res.json({ code: 0, data: files });
+  } catch (error) {
+    res.status(500).json({ code: 500, message: error.message });
+  }
+});
+
 // 搜索文件
 router.get('/search', async (req, res) => {
   try {
@@ -258,13 +446,18 @@ router.post('/', authMiddleware, async (req, res) => {
       [file_no.trim(), name.trim(), department || null, category || null, cabinet_id || null, layer || null, position || null, box_no || null, status || 'normal', description || null, tags || null, expire_date || null, req.user.id]
     );
 
+    // 自动生成二维码并保存
+    const qrData = JSON.stringify({ type: 'file', file_no: file_no.trim() });
+    const qrcode = await QRCode.toDataURL(qrData);
+    await pool.query('UPDATE file_info SET qrcode = ? WHERE id = ?', [qrcode, result.insertId]);
+
     // 记录操作日志
     await pool.query(
       'INSERT INTO operation_log (user_id, username, action, module, target_id, target_type, content) VALUES (?, ?, ?, ?, ?, ?, ?)',
       [req.user.id, req.user.username, 'create', 'file', result.insertId, 'file', `创建文件: ${name}`]
     );
 
-    res.json({ code: 0, data: { id: result.insertId }, message: '创建成功' });
+    res.json({ code: 0, data: { id: result.insertId, qrcode }, message: '创建成功' });
   } catch (error) {
     if (error.code === 'ER_DUP_ENTRY') {
       return res.status(400).json({ code: 400, message: '文件编号已存在' });

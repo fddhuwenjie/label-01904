@@ -1,15 +1,21 @@
 <view class="my-page">
   <view class="user-card">
     <view class="user-info" wx:if="{{userInfo}}">
-      <image class="avatar" src="{{userInfo.avatar || '/images/avatar.svg'}}" mode="aspectFill" />
+      <image class="avatar" src="{{userInfo.avatar || '/images/avatar.svg'}}" mode="aspectFill" lazy-load />
       <view class="user-detail">
         <view class="nickname">{{userInfo.nickname || '微信用户'}}</view>
         <view class="role">{{roleMap[userInfo.role] || '普通用户'}}</view>
       </view>
+      <view class="logout-btn" bindtap="logout">退出</view>
     </view>
-    <view class="login-btn" wx:else bindtap="login">
-      <view class="avatar-placeholder">👤</view>
-      <text>点击登录</text>
+    <view class="login-area" wx:else>
+      <view class="login-btn" bindtap="login">
+        <view class="avatar-placeholder">👤</view>
+        <text>微信快捷登录</text>
+      </view>
+      <view class="admin-login-link" bindtap="showAdminLogin">
+        <text>管理员账号登录</text>
+      </view>
     </view>
   </view>
 
@@ -26,6 +32,38 @@
     <view class="stat-item">
       <view class="stat-value">{{stats.viewCount || 0}}</view>
       <view class="stat-label">查看文件</view>
+    </view>
+  </view>
+
+  <!-- 管理功能（仅管理员可见） -->
+  <view class="menu-card" wx:if="{{isAdmin}}">
+    <view class="menu-header">
+      <text class="menu-header-text">📋 管理功能</text>
+    </view>
+    <view class="menu-item" bindtap="goFileManage">
+      <text class="menu-icon">📁</text>
+      <text class="menu-text">文件管理</text>
+      <text class="arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goBatchImport">
+      <text class="menu-icon">📤</text>
+      <text class="menu-text">批量导入</text>
+      <text class="arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goDataBackup">
+      <text class="menu-icon">💾</text>
+      <text class="menu-text">数据备份导出</text>
+      <text class="arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goCabinetManage">
+      <text class="menu-icon">🗄️</text>
+      <text class="menu-text">柜子管理</text>
+      <text class="arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goOperationLogs">
+      <text class="menu-icon">📝</text>
+      <text class="menu-text">操作日志</text>
+      <text class="arrow">›</text>
     </view>
   </view>
 
@@ -81,3 +119,43 @@
     </view>
   </view>
 </view>
+
+<!-- 管理员登录弹窗 -->
+<van-popup show="{{showAdminLoginPopup}}" position="bottom" round custom-style="padding: 0;" bind:close="closeAdminLogin">
+  <view class="admin-login-popup">
+    <view class="login-header">
+      <view class="login-icon">🔐</view>
+      <view class="login-title">管理员登录</view>
+      <view class="login-subtitle">请输入管理员账号和密码</view>
+    </view>
+    <view class="login-form">
+      <view class="input-group">
+        <view class="input-icon">👤</view>
+        <input 
+          class="login-input" 
+          value="{{adminUsername}}" 
+          placeholder="请输入账号" 
+          bindinput="onUsernameInput"
+          placeholder-class="input-placeholder"
+        />
+      </view>
+      <view class="input-group">
+        <view class="input-icon">🔑</view>
+        <input 
+          class="login-input" 
+          value="{{adminPassword}}" 
+          type="password"
+          placeholder="请输入密码" 
+          bindinput="onPasswordInput"
+          placeholder-class="input-placeholder"
+        />
+      </view>
+    </view>
+    <view class="login-actions">
+      <button class="btn-login" bindtap="doAdminLogin" loading="{{loginLoading}}">
+        登 录
+      </button>
+      <view class="btn-cancel" bindtap="closeAdminLogin">取消</view>
+    </view>
+  </view>
+</van-popup>
