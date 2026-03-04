@@ -249,6 +249,8 @@ const handleSubmit = async () => {
       fetchList()
       fetchRooms()
     }
+  } catch (error) {
+    ElMessage.error(error?.message || error?.msg || '操作失败')
   } finally {
     submitting.value = false
   }

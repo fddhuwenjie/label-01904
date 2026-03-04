@@ -53,7 +53,7 @@
             </el-breadcrumb>
           </div>
           <div class="header-right">
-            <el-dropdown @command="handleCommand">
+            <el-dropdown @command="handleCommand" class="user-dropdown">
               <span class="user-info">
                 <el-avatar :size="32" :src="userStore.user?.avatar">
                   {{ userStore.user?.nickname?.charAt(0) }}
@@ -141,11 +141,31 @@ const handleCommand = (command) => {
   align-items: center;
 }
 
+.user-dropdown {
+  outline: none;
+  border: none;
+}
+.user-dropdown:hover,
+.user-dropdown:focus {
+  outline: none;
+  border: none;
+  box-shadow: none;
+}
+
 .user-info {
   display: flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
+  outline: none !important;
+  border: none !important;
+}
+.user-info:hover,
+.user-info:focus,
+.user-info:focus-visible {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .username {

@@ -502,15 +502,15 @@ router.get('/no/:fileNo', async (req, res) => {
 // 创建文件（仅管理员可操作）
 router.post('/', authMiddleware, adminMiddleware, async (req, res) => {
   try {
-    const { file_no, name, department, category, cabinet_id, layer, position, box_no, status, description, tags, expire_date } = req.body;
+    const body = req.body || {};
+    const file_no = String(body.file_no ?? '').trim();
+    const name = String(body.name ?? '').trim();
+    const { department, category, cabinet_id, layer, position, box_no, status, description, tags, expire_date } = body;
 
-    // 参数校验
-    const missing = validateRequired(['file_no', 'name'], req.body);
-    if (missing.length > 0) {
-      return res.status(400).json({ code: 400, message: `缺少必填字段: ${missing.join(', ')}` });
+    if (!file_no || !name) {
+      return res.status(400).json({ code: 400, message: '缺少必填字段: 请输入文件编号和文件名称' });
     }
 
-    // 校验状态值
     const validStatus = ['normal', 'borrowed', 'archived', 'destroyed'];
     if (status && !validStatus.includes(status)) {
       return res.status(400).json({ code: 400, message: '无效的状态值' });
@@ -519,11 +519,11 @@ router.post('/', authMiddleware, adminMiddleware, async (req, res) => {
     const [result] = await pool.query(
       `INSERT INTO file_info (file_no, name, department, category, cabinet_id, layer, position, box_no, status, description, tags, expire_date, archive_date, created_by)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)`,
-      [file_no.trim(), name.trim(), department || null, category || null, cabinet_id || null, layer || null, position || null, box_no || null, status || 'normal', description || null, tags || null, expire_date || null, req.user.id]
+      [file_no, name, department || null, category || null, cabinet_id || null, layer || null, position || null, box_no || null, status || 'normal', description || null, tags || null, expire_date || null, req.user.id]
     );
 
     // 自动生成二维码并保存
-    const qrData = JSON.stringify({ type: 'file', file_no: file_no.trim() });
+    const qrData = JSON.stringify({ type: 'file', file_no });
     const qrcode = await QRCode.toDataURL(qrData);
     await pool.query('UPDATE file_info SET qrcode = ? WHERE id = ?', [qrcode, result.insertId]);
 

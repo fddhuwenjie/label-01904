@@ -78,3 +78,4 @@ frontend-mp/
 1. 开发环境需要在微信开发者工具中关闭"域名校验"
 2. 生产环境需要在微信公众平台配置服务器域名
 3. 扫码功能需要真机调试
+4. **Vant 图标字体**：已使用本地 `fonts/vant-icon.woff2`，避免 `at.alicdn.com` 加载失败 (ERR_CACHE_MISS)。`npm install` 后会自动执行 postinstall 补丁

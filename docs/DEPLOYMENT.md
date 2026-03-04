@@ -297,6 +297,18 @@ services:
 2. 开发 -> 开发设置 -> 服务器域名
 3. 添加request合法域名
 
+### Q6: 新增文件/柜子报错 "Data too long for column 'qrcode'"
+
+二维码 base64 数据超长，需执行数据库迁移：
+
+```bash
+# Docker 环境
+docker exec -i file-cabinet-mysql mysql -ucabinet_user -pcabinet123456 file_cabinet < backend/sql/alter_qrcode_mediumtext.sql
+
+# 或手动连接 MySQL 执行
+mysql -u cabinet_user -p file_cabinet < backend/sql/alter_qrcode_mediumtext.sql
+```
+
 ---
 
 ## 技术支持

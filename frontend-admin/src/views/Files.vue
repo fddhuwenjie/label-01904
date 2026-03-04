@@ -201,7 +201,7 @@ const pagination = reactive({ page: 1, pageSize: 20, total: 0 })
 const form = reactive({
   file_no: '', name: '', department: '', category: '',
   cabinet_id: null, layer: 1, position: 1, box_no: '',
-  status: 'normal', description: ''
+  status: 'normal', description: '', tags: ''
 })
 
 const rules = {
@@ -248,7 +248,7 @@ const handleAdd = () => {
   Object.assign(form, {
     file_no: '', name: '', department: '', category: '',
     cabinet_id: null, layer: 1, position: 1, box_no: '',
-    status: 'normal', description: ''
+    status: 'normal', description: '', tags: ''
   })
   dialogVisible.value = true
 }
@@ -265,13 +265,28 @@ const handleSubmit = async () => {
 
   submitting.value = true
   try {
-    const api = editingId.value ? fileApi.update(editingId.value, form) : fileApi.create(form)
+    const payload = {
+      file_no: String(form.file_no || '').trim(),
+      name: String(form.name || '').trim(),
+      department: form.department || undefined,
+      category: form.category || undefined,
+      cabinet_id: form.cabinet_id || undefined,
+      layer: form.layer ?? 1,
+      position: form.position ?? 1,
+      box_no: form.box_no || undefined,
+      status: form.status || 'normal',
+      description: form.description || undefined,
+      tags: form.tags || undefined
+    }
+    const api = editingId.value ? fileApi.update(editingId.value, payload) : fileApi.create(payload)
     const res = await api
     if (res.code === 0) {
       ElMessage.success(editingId.value ? '更新成功' : '创建成功')
       dialogVisible.value = false
       fetchList()
     }
+  } catch (error) {
+    ElMessage.error(error?.message || error?.msg || '操作失败')
   } finally {
     submitting.value = false
   }

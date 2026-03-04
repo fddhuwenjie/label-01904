@@ -160,16 +160,24 @@ router.get('/no/:cabinetNo', async (req, res) => {
 // 创建柜子
 router.post('/', authMiddleware, adminMiddleware, async (req, res) => {
   try {
-    const { cabinet_no, name, location, room, floor, building, layers, columns, row_index, col_index, color, description } = req.body;
+    const body = req.body || {};
+    const cabinet_no = String(body.cabinet_no ?? '').trim();
+    const name = String(body.name ?? '').trim();
+
+    if (!cabinet_no || !name) {
+      return res.status(400).json({ code: 400, message: '缺少必填字段: 请输入柜子编号和名称' });
+    }
+
+    const { location, room, floor, building, layers, columns, row_index, col_index, color, description } = body;
 
     const [result] = await pool.query(
       `INSERT INTO cabinet_info (cabinet_no, name, location, room, floor, building, layers, \`columns\`, row_index, col_index, color, description)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [cabinet_no, name, location, room, floor, building, layers || 5, columns || 3, row_index || 0, col_index || 0, color || '#409EFF', description]
+      [cabinet_no, name, location || null, room || null, floor || null, building || null, layers || 5, columns || 3, row_index ?? 0, col_index ?? 0, color || '#409EFF', description || null]
     );
 
     // 自动生成二维码并保存
-    const qrData = JSON.stringify({ type: 'cabinet', cabinet_no: cabinet_no });
+    const qrData = JSON.stringify({ type: 'cabinet', cabinet_no });
     const qrcode = await QRCode.toDataURL(qrData);
     await pool.query('UPDATE cabinet_info SET qrcode = ? WHERE id = ?', [qrcode, result.insertId]);
 

@@ -4,5 +4,8 @@
   "description": "文件柜位置检索系统微信小程序",
   "dependencies": {
     "@vant/weapp": "^1.11.6"
+  },
+  "scripts": {
+    "postinstall": "node scripts/patch-vant-icon-font.js"
   }
 }
