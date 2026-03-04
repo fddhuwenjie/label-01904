@@ -8,11 +8,9 @@ dist/
 build/
 */build/
 
-# Environment files
-.env
+# Environment files (保留 .env 以便部署，仅排除本地覆盖)
 .env.local
 .env.*.local
-*/.env
 */.env.local
 
 # Logs
