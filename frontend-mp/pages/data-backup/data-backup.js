@@ -6,7 +6,7 @@ Page({
     exportFiles: true,
     exportCabinets: true,
     exportLogs: false,
-    exportFormat: 'excel',
+    exportFormat: 'xlsx',
     exporting: false,
     exportHistory: []
   },
@@ -67,7 +67,8 @@ Page({
           // 保存到导出历史
           var history = wx.getStorageSync('exportHistory') || []
           var now = new Date()
-          var filename = 'backup_' + now.getFullYear() + (now.getMonth() + 1) + now.getDate() + '.' + that.data.exportFormat
+          var ext = that.data.exportFormat === 'xlsx' ? 'xlsx' : that.data.exportFormat
+          var filename = 'backup_' + now.getFullYear() + (now.getMonth() + 1) + now.getDate() + '.' + ext
           history.unshift({
             id: Date.now(),
             filename: filename,

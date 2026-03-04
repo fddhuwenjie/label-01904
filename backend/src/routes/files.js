@@ -2,10 +2,29 @@ const express = require('express');
 const QRCode = require('qrcode');
 const path = require('path');
 const fs = require('fs');
+const multer = require('multer');
+const XLSX = require('xlsx');
 const pool = require('../config/database');
 const { authMiddleware, adminMiddleware } = require('../middleware/auth');
 
 const router = express.Router();
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = [
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-excel'
+    ];
+    if (allowedTypes.includes(file.mimetype) || 
+        file.originalname.match(/\.(xlsx|xls)$/i)) {
+      cb(null, true);
+    } else {
+      cb(new Error('仅支持 Excel 文件 (.xlsx, .xls)'));
+    }
+  }
+});
 
 // 参数校验辅助函数
 const validateRequired = (fields, body) => {
@@ -25,7 +44,6 @@ const sanitizeInt = (value, defaultValue = 1, min = 1, max = 1000) => {
 
 // 下载导入模板
 router.get('/template', (req, res) => {
-  const XLSX = require('xlsx');
   
   // 创建工作簿
   const wb = XLSX.utils.book_new();
@@ -108,8 +126,35 @@ router.get('/export', authMiddleware, async (req, res) => {
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.setHeader('Content-Disposition', 'attachment; filename=backup_' + Date.now() + '.json');
       res.json(result);
+    } else if (format === 'excel' || format === 'xlsx') {
+      // Excel 格式导出
+      const wb = XLSX.utils.book_new();
+      
+      if (result.files && result.files.length > 0) {
+        const ws = XLSX.utils.json_to_sheet(result.files);
+        XLSX.utils.book_append_sheet(wb, ws, '文件列表');
+      }
+      
+      if (result.cabinets && result.cabinets.length > 0) {
+        const ws = XLSX.utils.json_to_sheet(result.cabinets);
+        XLSX.utils.book_append_sheet(wb, ws, '柜子列表');
+      }
+      
+      if (result.logs && result.logs.length > 0) {
+        const ws = XLSX.utils.json_to_sheet(result.logs);
+        XLSX.utils.book_append_sheet(wb, ws, '操作日志');
+      }
+      
+      if (wb.SheetNames.length === 0) {
+        return res.status(400).json({ code: 400, message: '没有可导出的数据' });
+      }
+      
+      const buffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', 'attachment; filename=backup_' + Date.now() + '.xlsx');
+      res.send(buffer);
     } else {
-      // CSV格式导出文件数据
+      // CSV 格式导出文件数据
       if (result.files && result.files.length > 0) {
         const headers = Object.keys(result.files[0]);
         const csvRows = [headers.join(',')];
@@ -135,15 +180,48 @@ router.get('/export', authMiddleware, async (req, res) => {
   }
 });
 
-// 批量导入
-router.post('/import', authMiddleware, adminMiddleware, async (req, res) => {
+// 批量导入（支持 Excel 文件上传和 JSON 数据）
+router.post('/import', authMiddleware, adminMiddleware, upload.single('file'), async (req, res) => {
   try {
-    // 这里简化处理，实际应该使用multer处理文件上传
-    // 并使用xlsx或csv-parser解析文件
-    const { data } = req.body; // 假设前端已解析为JSON数组
+    let data = [];
+    
+    // 如果上传了文件，解析 Excel
+    if (req.file) {
+      const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+      
+      // 中文表头映射到英文字段
+      const headerMap = {
+        '文件编号': 'file_no', '文件编号*': 'file_no',
+        '文件名称': 'name', '文件名称*': 'name',
+        '部门': 'department',
+        '分类': 'category',
+        '柜子编号': 'cabinet_no',
+        '层数': 'layer',
+        '位置': 'position',
+        '盒号': 'box_no',
+        '状态': 'status',
+        '描述': 'description',
+        '标签': 'tags'
+      };
+      
+      data = jsonData.map(row => {
+        const mapped = {};
+        for (const [key, value] of Object.entries(row)) {
+          const fieldName = headerMap[key] || key;
+          mapped[fieldName] = value;
+        }
+        return mapped;
+      }).filter(row => row.file_no || row.name);
+    } else if (req.body.data) {
+      // 兼容 JSON 方式导入
+      data = Array.isArray(req.body.data) ? req.body.data : JSON.parse(req.body.data);
+    }
     
     if (!Array.isArray(data) || data.length === 0) {
-      return res.status(400).json({ code: 400, message: '无效的导入数据' });
+      return res.status(400).json({ code: 400, message: '无效的导入数据，请上传包含数据的 Excel 文件' });
     }
 
     let success = 0;
@@ -159,7 +237,6 @@ router.post('/import', authMiddleware, adminMiddleware, async (req, res) => {
           continue;
         }
 
-        // 查找柜子ID
         let cabinetId = null;
         if (row.cabinet_no) {
           const [cabinets] = await pool.query('SELECT id FROM cabinet_info WHERE cabinet_no = ?', [row.cabinet_no]);
@@ -172,7 +249,7 @@ router.post('/import', authMiddleware, adminMiddleware, async (req, res) => {
           `INSERT INTO file_info (file_no, name, department, category, cabinet_id, layer, position, box_no, status, description, tags, created_by)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON DUPLICATE KEY UPDATE name = VALUES(name), department = VALUES(department), category = VALUES(category)`,
-          [row.file_no, row.name, row.department || null, row.category || null, cabinetId, row.layer || null, row.position || null, row.box_no || null, row.status || 'normal', row.description || null, row.tags || null, req.user.id]
+          [String(row.file_no).trim(), String(row.name).trim(), row.department || null, row.category || null, cabinetId, row.layer || null, row.position || null, row.box_no || null, row.status || 'normal', row.description || null, row.tags || null, req.user.id]
         );
         success++;
       } catch (err) {
@@ -181,7 +258,6 @@ router.post('/import', authMiddleware, adminMiddleware, async (req, res) => {
       }
     }
 
-    // 记录操作日志
     await pool.query(
       'INSERT INTO operation_log (user_id, username, action, module, content) VALUES (?, ?, ?, ?, ?)',
       [req.user.id, req.user.username, 'import', 'file', `批量导入文件: 成功${success}条, 失败${failed}条`]
@@ -423,8 +499,8 @@ router.get('/no/:fileNo', async (req, res) => {
   }
 });
 
-// 创建文件
-router.post('/', authMiddleware, async (req, res) => {
+// 创建文件（仅管理员可操作）
+router.post('/', authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const { file_no, name, department, category, cabinet_id, layer, position, box_no, status, description, tags, expire_date } = req.body;
 
@@ -466,8 +542,8 @@ router.post('/', authMiddleware, async (req, res) => {
   }
 });
 
-// 更新文件
-router.put('/:id', authMiddleware, async (req, res) => {
+// 更新文件（仅管理员可操作）
+router.put('/:id', authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const { name, department, category, cabinet_id, layer, position, box_no, status, description, tags, expire_date, borrower, borrow_date, return_date } = req.body;
 

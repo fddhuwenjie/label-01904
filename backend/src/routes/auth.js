@@ -1,7 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const pool = require('../config/database');
-const { authMiddleware, generateToken } = require('../middleware/auth');
+const { authMiddleware, adminMiddleware, generateToken } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -136,8 +136,8 @@ router.get('/profile', authMiddleware, async (req, res) => {
   }
 });
 
-// 获取用户列表
-router.get('/users', authMiddleware, async (req, res) => {
+// 获取用户列表（仅管理员可访问）
+router.get('/users', authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const { page = 1, pageSize = 10, keyword } = req.query;
     const offset = (page - 1) * pageSize;

@@ -4,8 +4,8 @@ const { authMiddleware, adminMiddleware } = require('../middleware/auth');
 
 const router = express.Router();
 
-// 获取操作日志
-router.get('/', authMiddleware, async (req, res) => {
+// 获取操作日志（仅管理员可访问）
+router.get('/', authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const { page = 1, pageSize = 20, action, module, user_id, start_date, end_date } = req.query;
     const offset = (page - 1) * pageSize;

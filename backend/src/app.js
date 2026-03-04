@@ -21,12 +21,16 @@ if (!fs.existsSync(logDir)) {
   fs.mkdirSync(logDir, { recursive: true });
 }
 
-// 日志记录函数
+// 日志记录函数（异步写入避免阻塞）
 const logToFile = (level, message, meta = {}) => {
   const timestamp = new Date().toISOString();
   const logEntry = JSON.stringify({ timestamp, level, message, ...meta }) + '\n';
   const logFile = path.join(logDir, `${new Date().toISOString().slice(0, 10)}.log`);
-  fs.appendFileSync(logFile, logEntry);
+  fs.appendFile(logFile, logEntry, (err) => {
+    if (err) {
+      console.error('Failed to write log:', err);
+    }
+  });
   console.log(`[${timestamp}] [${level}] ${message}`, meta);
 };
 

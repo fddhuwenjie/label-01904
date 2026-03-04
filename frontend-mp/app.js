@@ -4,6 +4,7 @@ App({
     baseUrl: 'http://localhost:3100/api',
     token: '',
     userInfo: null,
+    openid: '',
     highlightCabinet: null,  // 用于柜位图高亮定位
     offlineIndex: []  // 离线搜索索引
   },
@@ -11,9 +12,11 @@ App({
   onLaunch() {
     const token = wx.getStorageSync('token')
     const userInfo = wx.getStorageSync('userInfo')
+    const openid = wx.getStorageSync('openid')
     if (token) {
       this.globalData.token = token
       this.globalData.userInfo = userInfo
+      this.globalData.openid = openid
     }
     // 启动时同步离线索引
     this.syncOfflineIndex()
@@ -102,8 +105,10 @@ App({
               if (result.code === 0) {
                 this.globalData.token = result.data.token
                 this.globalData.userInfo = result.data.user
+                this.globalData.openid = result.data.openid
                 wx.setStorageSync('token', result.data.token)
                 wx.setStorageSync('userInfo', result.data.user)
+                wx.setStorageSync('openid', result.data.openid)
                 resolve(result.data)
               } else {
                 reject(result)

@@ -46,7 +46,10 @@ Page({
 
   fetchSearchHistory: function() {
     var that = this
-    var openid = wx.getStorageSync('openid') || 'default'
+    var openid = wx.getStorageSync('openid') || app.globalData.openid
+    if (!openid) {
+      return
+    }
     app.request({
       url: '/files/search-history',
       header: { openid: openid }
@@ -61,7 +64,10 @@ Page({
 
   clearHistory: function() {
     var that = this
-    var openid = wx.getStorageSync('openid') || 'default'
+    var openid = wx.getStorageSync('openid') || app.globalData.openid
+    if (!openid) {
+      return
+    }
     app.request({
       url: '/files/search-history',
       method: 'DELETE',
