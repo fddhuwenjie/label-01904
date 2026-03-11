@@ -14,15 +14,15 @@
         <view class="layer-label">第{{layer}}层</view>
         <view class="grid-cells">
           <view 
-            class="grid-cell {{getCellStatus(layer, col + 1)}}"
-            wx:for="{{cabinet.columns}}"
+            class="grid-cell {{cellMap[layer + '-' + col] ? cellMap[layer + '-' + col].status : ''}}"
+            wx:for="{{columnsArr}}"
             wx:key="*this"
             wx:for-item="col"
             bindtap="showFilePopup"
             data-layer="{{layer}}"
-            data-position="{{col + 1}}"
+            data-position="{{col}}"
           >
-            <text wx:if="{{getCellFileNo(layer, col + 1)}}">{{getCellFileNo(layer, col + 1)}}</text>
+            <text wx:if="{{cellMap[layer + '-' + col]}}">{{cellMap[layer + '-' + col].file_no}}</text>
             <text wx:else class="empty-text">空</text>
           </view>
         </view>

@@ -62,6 +62,7 @@
             </view>
           </view>
         </view>
+        <view class="row-spacer"></view>
       </view>
 
       <view class="empty" wx:if="{{cabinets.length === 0}}">

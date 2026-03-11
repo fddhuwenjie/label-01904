@@ -18,7 +18,9 @@ api.interceptors.request.use(config => {
 api.interceptors.response.use(
   response => response.data,
   error => {
-    if (error.response?.status === 401) {
+    const url = error.config?.url || ''
+    // 登录接口的 401 不触发自动登出，由页面自行处理错误提示
+    if (error.response?.status === 401 && !url.includes('/auth/login')) {
       const userStore = useUserStore()
       userStore.logout()
       router.push('/login')

@@ -30,7 +30,29 @@ Page({
         for (let i = cabinet.layers; i >= 1; i--) {
           gridLayers.push(i)
         }
-        this.setData({ cabinet, gridLayers })
+        
+        // 预处理柜内文件映射，key 为 "layer-position"
+        const cellMap = {}
+        const files = cabinet.files || []
+        files.forEach(function(f) {
+          const key = f.layer + '-' + f.position
+          cellMap[key] = {
+            file_no: f.file_no,
+            status: f.status,
+            id: f.id,
+            name: f.name,
+            department: f.department,
+            category: f.category
+          }
+        })
+        
+        // 构建列数组供 wx:for 使用
+        const columnsArr = []
+        for (let c = 1; c <= (cabinet.columns || 3); c++) {
+          columnsArr.push(c)
+        }
+        
+        this.setData({ cabinet, gridLayers, cellMap, columnsArr })
       }
     } catch (err) {
       wx.showToast({ title: '获取失败', icon: 'none' })
@@ -56,7 +78,14 @@ Page({
 
   showFilePopup(e) {
     const { layer, position } = e.currentTarget.dataset
-    const file = this.getCellFile(layer, position)
+    const key = layer + '-' + position
+    const cellData = this.data.cellMap[key]
+    // 如果 cellMap 有数据，从完整 files 列表中找到对应文件
+    let file = null
+    if (cellData) {
+      const files = this.data.cabinet?.files || []
+      file = files.find(f => f.layer == layer && f.position == position) || cellData
+    }
     this.setData({
       showPopup: true,
       selectedFile: file

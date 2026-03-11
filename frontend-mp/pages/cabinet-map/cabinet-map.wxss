@@ -90,12 +90,19 @@
 
 .map-container {
   padding: 24rpx;
+  padding-right: 0;
 }
 
 .cabinet-row {
   display: flex;
   gap: 20rpx;
   margin-bottom: 20rpx;
+}
+
+.row-spacer {
+  flex-shrink: 0;
+  width: 4rpx;
+  min-width: 4rpx;
 }
 
 .cabinet-item {

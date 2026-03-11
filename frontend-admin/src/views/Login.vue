@@ -82,7 +82,7 @@ const handleLogin = async () => {
       ElMessage.error(res.message || '登录失败')
     }
   } catch (error) {
-    ElMessage.error(error.message || '登录失败')
+    ElMessage.error(error.message || error.msg || '用户名或密码错误')
   } finally {
     loading.value = false
   }

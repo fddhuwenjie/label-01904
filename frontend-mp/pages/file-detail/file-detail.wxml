@@ -63,7 +63,7 @@
       <text>复制位置</text>
     </view>
     <view class="action-btn" bindtap="showQrcode">
-      <text class="action-icon">📱</text>
+      <image src="/images/qrcode.svg" mode="aspectFit" lazy-load />
       <text>二维码</text>
     </view>
     <view class="action-btn" bindtap="goCabinetMap">

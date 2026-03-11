@@ -10,7 +10,7 @@
     </view>
     <view class="login-area" wx:else>
       <view class="login-btn" bindtap="login">
-        <view class="avatar-placeholder">👤</view>
+        <image class="avatar-placeholder-img" src="/images/icon-user.svg" mode="aspectFit" />
         <text>微信快捷登录</text>
       </view>
       <view class="admin-login-link" bindtap="showAdminLogin">
@@ -38,30 +38,30 @@
   <!-- 管理功能（仅管理员可见） -->
   <view class="menu-card" wx:if="{{isAdmin}}">
     <view class="menu-header">
-      <text class="menu-header-text">📋 管理功能</text>
+      <view class="menu-header-text"><image class="header-icon" src="/images/icon-clipboard.svg" mode="aspectFit" /><text>管理功能</text></view>
     </view>
     <view class="menu-item" bindtap="goFileManage">
-      <text class="menu-icon">📁</text>
+      <image class="menu-icon-img" src="/images/icon-folder.svg" mode="aspectFit" />
       <text class="menu-text">文件管理</text>
       <text class="arrow">›</text>
     </view>
     <view class="menu-item" bindtap="goBatchImport">
-      <text class="menu-icon">📤</text>
+      <image class="menu-icon-img" src="/images/icon-upload.svg" mode="aspectFit" />
       <text class="menu-text">批量导入</text>
       <text class="arrow">›</text>
     </view>
     <view class="menu-item" bindtap="goDataBackup">
-      <text class="menu-icon">💾</text>
+      <image class="menu-icon-img" src="/images/icon-save.svg" mode="aspectFit" />
       <text class="menu-text">数据备份导出</text>
       <text class="arrow">›</text>
     </view>
     <view class="menu-item" bindtap="goCabinetManage">
-      <text class="menu-icon">🗄️</text>
+      <image class="menu-icon-img" src="/images/icon-cabinet.svg" mode="aspectFit" />
       <text class="menu-text">柜子管理</text>
       <text class="arrow">›</text>
     </view>
     <view class="menu-item" bindtap="goOperationLogs">
-      <text class="menu-icon">📝</text>
+      <image class="menu-icon-img" src="/images/icon-log.svg" mode="aspectFit" />
       <text class="menu-text">操作日志</text>
       <text class="arrow">›</text>
     </view>
@@ -69,17 +69,17 @@
 
   <view class="menu-card">
     <view class="menu-item" bindtap="goSearchHistory">
-      <text class="menu-icon">🕐</text>
+      <image class="menu-icon-img" src="/images/icon-clock.svg" mode="aspectFit" />
       <text class="menu-text">搜索历史</text>
       <text class="arrow">›</text>
     </view>
     <view class="menu-item" bindtap="goScanHistory">
-      <text class="menu-icon">📷</text>
+      <image class="menu-icon-img" src="/images/icon-camera.svg" mode="aspectFit" />
       <text class="menu-text">扫码记录</text>
       <text class="arrow">›</text>
     </view>
     <view class="menu-item" bindtap="clearCache">
-      <text class="menu-icon">🗑️</text>
+      <image class="menu-icon-img" src="/images/icon-trash.svg" mode="aspectFit" />
       <text class="menu-text">清除缓存</text>
       <text class="arrow">›</text>
     </view>
@@ -87,7 +87,7 @@
 
   <view class="menu-card">
     <view class="menu-item" bindtap="showAbout">
-      <text class="menu-icon">ℹ️</text>
+      <image class="menu-icon-img" src="/images/icon-info.svg" mode="aspectFit" />
       <text class="menu-text">关于系统</text>
       <text class="arrow">›</text>
     </view>
@@ -99,22 +99,22 @@
 <!-- 关于弹窗 -->
 <view class="popup-mask" wx:if="{{showAboutPopup}}" bindtap="closeAbout"></view>
 <view class="about-popup" wx:if="{{showAboutPopup}}">
-  <view class="about-logo">🗄️</view>
+  <image class="about-logo-img" src="/images/icon-archive.svg" mode="aspectFit" />
   <view class="about-title">文件柜位置检索系统</view>
   <view class="about-desc">
     一个用于办公室/档案室的文件位置管理小程序，通过输入文件编号快速定位到具体的柜子位置。
   </view>
   <view class="about-features">
     <view class="feature-item">
-      <text>🔍</text>
+      <image class="feature-icon" src="/images/search.svg" mode="aspectFit" />
       <text>快速搜索</text>
     </view>
     <view class="feature-item">
-      <text>📷</text>
+      <image class="feature-icon" src="/images/icon-camera.svg" mode="aspectFit" />
       <text>扫码定位</text>
     </view>
     <view class="feature-item">
-      <text>📍</text>
+      <image class="feature-icon" src="/images/icon-location.svg" mode="aspectFit" />
       <text>柜位图</text>
     </view>
   </view>
@@ -124,13 +124,13 @@
 <van-popup show="{{showAdminLoginPopup}}" position="bottom" round custom-style="padding: 0;" bind:close="closeAdminLogin">
   <view class="admin-login-popup">
     <view class="login-header">
-      <view class="login-icon">🔐</view>
+      <image class="login-icon-img" src="/images/icon-lock.svg" mode="aspectFit" />
       <view class="login-title">管理员登录</view>
       <view class="login-subtitle">请输入管理员账号和密码</view>
     </view>
     <view class="login-form">
       <view class="input-group">
-        <view class="input-icon">👤</view>
+        <image class="input-icon-img" src="/images/icon-user.svg" mode="aspectFit" />
         <input 
           class="login-input" 
           value="{{adminUsername}}" 
@@ -140,7 +140,7 @@
         />
       </view>
       <view class="input-group">
-        <view class="input-icon">🔑</view>
+        <image class="input-icon-img" src="/images/icon-key.svg" mode="aspectFit" />
         <input 
           class="login-input" 
           value="{{adminPassword}}" 
