@@ -114,7 +114,7 @@ router.get('/:id', async (req, res) => {
     const [cabinets] = await pool.query('SELECT * FROM cabinet_info WHERE id = ?', [req.params.id]);
 
     if (cabinets.length === 0) {
-      return res.status(404).json({ code: 404, message: '柜子不存在' });
+      return res.json({ code: 404, message: '柜子不存在' });
     }
 
     const cabinet = cabinets[0];
@@ -139,7 +139,7 @@ router.get('/no/:cabinetNo', async (req, res) => {
     const [cabinets] = await pool.query('SELECT * FROM cabinet_info WHERE cabinet_no = ?', [req.params.cabinetNo]);
 
     if (cabinets.length === 0) {
-      return res.status(404).json({ code: 404, message: '柜子不存在' });
+      return res.json({ code: 404, message: '柜子不存在' });
     }
 
     const cabinet = cabinets[0];
@@ -248,7 +248,7 @@ router.post('/:id/qrcode', authMiddleware, async (req, res) => {
     const [cabinets] = await pool.query('SELECT cabinet_no FROM cabinet_info WHERE id = ?', [req.params.id]);
     
     if (cabinets.length === 0) {
-      return res.status(404).json({ code: 404, message: '柜子不存在' });
+      return res.json({ code: 404, message: '柜子不存在' });
     }
 
     const qrData = JSON.stringify({ type: 'cabinet', cabinet_no: cabinets[0].cabinet_no });

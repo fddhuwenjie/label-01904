@@ -469,7 +469,7 @@ router.get('/:id', async (req, res) => {
     );
 
     if (files.length === 0) {
-      return res.status(404).json({ code: 404, message: '文件不存在' });
+      return res.json({ code: 404, message: '文件不存在' });
     }
 
     res.json({ code: 0, data: files[0] });
@@ -490,7 +490,7 @@ router.get('/no/:fileNo', async (req, res) => {
     );
 
     if (files.length === 0) {
-      return res.status(404).json({ code: 404, message: '文件不存在' });
+      return res.json({ code: 404, message: '文件不存在' });
     }
 
     res.json({ code: 0, data: files[0] });
@@ -583,12 +583,12 @@ router.delete('/:id', authMiddleware, adminMiddleware, async (req, res) => {
 });
 
 // 生成文件二维码
-router.post('/:id/qrcode', authMiddleware, async (req, res) => {
+router.post('/:id/qrcode', async (req, res) => {
   try {
     const [files] = await pool.query('SELECT file_no FROM file_info WHERE id = ?', [req.params.id]);
     
     if (files.length === 0) {
-      return res.status(404).json({ code: 404, message: '文件不存在' });
+      return res.json({ code: 404, message: '文件不存在' });
     }
 
     const qrData = JSON.stringify({ type: 'file', file_no: files[0].file_no });

@@ -73,7 +73,7 @@
 
 .grid-cell {
   flex: 1;
-  height: 80rpx;
+  min-height: 80rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -81,6 +81,10 @@
   font-size: 20rpx;
   background: #f3f4f6;
   color: #9ca3af;
+  padding: 8rpx 6rpx;
+  word-break: break-all;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .grid-cell.normal {

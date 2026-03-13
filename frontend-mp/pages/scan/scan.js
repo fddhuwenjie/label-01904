@@ -100,19 +100,24 @@ Page({
         that.saveHistory('file', code)
         wx.hideLoading()
         wx.navigateTo({ url: '/pages/file-detail/file-detail?fileNo=' + code })
+      } else {
+        // 文件未找到，再尝试作为柜子编号查询
+        app.request({ url: '/cabinets/no/' + code }).then(function(res2) {
+          wx.hideLoading()
+          if (res2.code === 0) {
+            that.saveHistory('cabinet', code)
+            wx.navigateTo({ url: '/pages/cabinet-detail/cabinet-detail?id=' + res2.data.id })
+          } else {
+            wx.showToast({ title: '未找到相关记录', icon: 'none' })
+          }
+        }).catch(function() {
+          wx.hideLoading()
+          wx.showToast({ title: '查询失败，请重试', icon: 'none' })
+        })
       }
     }).catch(function() {
-      // 再尝试作为柜子编号查询
-      app.request({ url: '/cabinets/no/' + code }).then(function(res) {
-        if (res.code === 0) {
-          that.saveHistory('cabinet', code)
-          wx.hideLoading()
-          wx.navigateTo({ url: '/pages/cabinet-detail/cabinet-detail?id=' + res.data.id })
-        }
-      }).catch(function() {
-        wx.hideLoading()
-        wx.showToast({ title: '未找到相关记录', icon: 'none' })
-      })
+      wx.hideLoading()
+      wx.showToast({ title: '网络异常，请重试', icon: 'none' })
     })
   },
 
