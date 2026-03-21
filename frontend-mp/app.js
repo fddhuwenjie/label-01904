@@ -78,9 +78,14 @@ App({
           if (res.statusCode === 200) {
             resolve(res.data)
           } else if (res.statusCode === 401) {
-            this.globalData.token = ''
-            wx.removeStorageSync('token')
-            reject({ message: '请先登录' })
+            // 登录接口的401直接返回后端错误信息，不清token
+            if (url.indexOf('/auth/login') > -1) {
+              reject(res.data || { message: '用户名或密码错误' })
+            } else {
+              this.globalData.token = ''
+              wx.removeStorageSync('token')
+              reject(res.data || { message: '请先登录' })
+            }
           } else {
             reject(res.data)
           }

@@ -16,14 +16,14 @@ router.post('/login', async (req, res) => {
     );
 
     if (users.length === 0) {
-      return res.status(401).json({ code: 401, message: '用户名或密码错误' });
+      return res.json({ code: 401, message: '用户名或密码错误' });
     }
 
     const user = users[0];
     const isValid = await bcrypt.compare(password, user.password);
 
     if (!isValid) {
-      return res.status(401).json({ code: 401, message: '用户名或密码错误' });
+      return res.json({ code: 401, message: '用户名或密码错误' });
     }
 
     await pool.query('UPDATE user_auth SET last_login = NOW() WHERE id = ?', [user.id]);
